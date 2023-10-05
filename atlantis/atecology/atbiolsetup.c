@@ -2209,6 +2209,37 @@ void Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp) {
 void Ecology_Free(MSEBoxModel *bm) {
 	/* Close the output files */
 	Close_Ecology_Output_Files(bm);
+    
+    // Free that used to be in Box_Bio_Processes
+    free1d(boxLayerInfo->localWCTracers);
+    free1d(boxLayerInfo->localSEDTracers);
+    free1d(boxLayerInfo->localEPITracers);
+    free1d(boxLayerInfo->localICETracers);
+    free1d(boxLayerInfo->localLANDTracers);
+
+    free1d(boxLayerInfo->localWCFlux);
+    free1d(boxLayerInfo->localSEDFlux);
+    free1d(boxLayerInfo->localEPIFlux);
+    free1d(boxLayerInfo->localICEFlux);
+    free1d(boxLayerInfo->localLANDFlux);
+    
+    free1d(boxLayerInfo->localDiagFlux);
+    free1d(boxLayerInfo->localDiagTracers);
+    free1d(boxLayerInfo->localFishFlux);
+    free1d(boxLayerInfo->localFishTracers);
+    free3d(boxLayerInfo->DebugInfo);
+    free3d(boxLayerInfo->DebugFluxInfo);
+
+    d_free2longd(boxLayerInfo->NutsProd);
+    d_free3longd(boxLayerInfo->NutsProdGlobal);
+    d_free2longd(boxLayerInfo->NutsLost);
+    d_free3longd(boxLayerInfo->NutsLostGlobal);
+    d_free2longd(boxLayerInfo->DetritusProd);
+    d_free3longd(boxLayerInfo->DetritusProdGlobal);
+    d_free2longd(boxLayerInfo->DetritusLost);
+    d_free3longd(boxLayerInfo->DetritusLostGlobal);
+
+    free(boxLayerInfo);
 
 	printf("Freeing biology specific arrays\n");
 
@@ -2261,10 +2292,10 @@ void Ecology_Free(MSEBoxModel *bm) {
     if(bm->flag_import_feed) {
         free2d(SUPPdistrib);
     }
-    
+
     d_free4d(newden);
 	i_free2d(nSTOCK);
-
+    
 	printf("freeing recruitment arrays\n");
 
 	free3d(PREYinfo);
@@ -2311,6 +2342,37 @@ void Ecology_Free(MSEBoxModel *bm) {
     free1d(totad);
     free1d(totboxden);
     free1d(totroc);
+    
+    printf("freesing demography related integer arrays\n");
+    
+    i_free1d(active_den);
+    free1d(lostden_zero);
+    free1d(adults_spawning);
+    i_free1d(ngene_done);
+    i_free1d(not_finished);
+    free1d(yoy);
+    
+    i_free1d(stock_done);
+    free1d(totsum);
+    free1d(totksum);
+    free1d(tot_new_mat);
+    //i_free1d(mig_status);
+    free1d(coming_SPden);
+    free1d(numbers_entering);
+    free1d(numbers_already_present);
+    
+    printf("freesing box calculation related arrays\n");
+    
+    free1d(initialBiomass);
+    free1d(initialSedBiomass);
+    free1d(initialEpiBiomass);
+    free1d(initialWaterBiomass);
+    if(bm->ice_on == TRUE){
+        free1d(initialIceBiomass);
+    }
+    if(bm->terrestrial_on == TRUE){
+        free1d(initialLandBiomass);
+    }
     
     printf("freesing movement related integer arrays\n");
 
@@ -2695,6 +2757,9 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int ncohorts = bm->K_num_max_cohort;
 	int nstock = bm->K_num_stocks_per_sp;
 	int ngenetypes = bm->K_num_max_genetypes;
+    int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
+    //int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
+    int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
 	//printf("Creating PostLoad arrays\n");
 
@@ -2709,6 +2774,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Arrays - listed in alphabetical order for ease of access */
 	AGE_stock_struct_prop = (double ***) alloc3d(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp);
+    active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0);
+    adults_spawning = Util_Alloc_Init_1D_Double(bm->K_num_stocks_per_sp, 0.0);
 
 	// No initial values are set. These are set in InitiliseArrays.
 	BED_scale = Util_Alloc_Init_1D_Double(bm->K_num_bed_types, 1.0);
@@ -2722,11 +2789,29 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	cysts = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->nbox, bm->K_num_tot_sp, 0.0);
 	CATCHEATINGinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	CATCHGRAZEinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
-	DIET_check = Util_Alloc_Init_5D_Double(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    coming_SPden = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
+
+    DIET_check = Util_Alloc_Init_5D_Double(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
     
 	EATINGinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
 	FEEDinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
 	GRAZEinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
+    
+    initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+    initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+    initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+    initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+
+    if(bm->ice_on == TRUE){
+        initialIceBiomass = Util_Alloc_Init_1D_Double(bm->nicetracer, 0.0);
+    } else {
+        initialIceBiomass = NULL;
+    }
+    if (bm->terrestrial_on){
+        initialLandBiomass = Util_Alloc_Init_1D_Double(bm->nland, 0.0);
+    } else {
+        initialLandBiomass = NULL;
+    }
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
@@ -2734,9 +2819,16 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	bm->lastreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
-    
+    lostden_zero = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
+
+    //mig_status = Util_Alloc_Init_1D_Int(bm->K_num_max_stages, 0);
+
+    ngene_done = Util_Alloc_Init_1D_Int(bm->K_num_max_genetypes, 0);
 	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
+    not_finished = Util_Alloc_Init_1D_Int(bm->K_num_max_genetypes, 0);
 	nSTOCK = (int **) i_alloc2d(bm->maxspage, nstock);
+    numbers_entering = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    numbers_already_present = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 
 	PREYinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp);
 
@@ -2758,6 +2850,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 	step1distrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
+    stock_done = Util_Alloc_Init_1D_Int(bm->K_num_stocks_per_sp, 0);
 
 	tempdistrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
 	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts * ngenetypes, bm->K_num_tot_sp, nstock);
@@ -2766,6 +2859,9 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	bm->tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
     bm->tot_cohort = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_3D_Double(ngenetypes, nstock, bm->K_num_tot_sp, 0.0);
+    totsum = Util_Alloc_Init_1D_Double(bm->K_num_stocks_per_sp, 0.0);
+    totksum = Util_Alloc_Init_1D_Double(bm->K_num_stocks_per_sp, 0.0);
+    tot_new_mat = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 
     totdensize = (ncohorts * ngenetypes);
     if((bm->K_max_invert_cohorts + 1) > totdensize)
@@ -2787,7 +2883,9 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
     
 	bm->diagnosticBiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 
-	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
+    tot_yoy = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0);
+    
+    yoy = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
 
 	if(Vchange_max_num > 0)
 		Vchange = (double ***) alloc3d(K_num_env_scales, bm->wcnz, Vchange_max_num);
@@ -2802,6 +2900,50 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
         Create_Evolution_Parameters(bm);
     }
 
+    // Array that used to be in Box_Bio_Processes()
+    boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
+    boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+    boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+    boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+    boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+    boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+    boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+    boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+    boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+
+    /** Allocate storage for the local copies of the tracers and flux values */
+    boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
+    boxLayerInfo->localWCFlux = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
+
+    boxLayerInfo->localSEDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+    boxLayerInfo->localSEDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+
+    boxLayerInfo->localEPITracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+    boxLayerInfo->localEPIFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+
+    /* Number of ice tracers is the same as the number of wc tracers as the tracers are added onto the end of tinfo.*/
+    boxLayerInfo->localICETracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+    boxLayerInfo->localICEFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+
+    boxLayerInfo->localLANDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+    boxLayerInfo->localLANDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+
+    boxLayerInfo->localDiagTracers = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
+    boxLayerInfo->localDiagFlux = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
+
+    boxLayerInfo->localFishTracers = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
+    boxLayerInfo->localFishFlux = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
+
+    boxLayerInfo->DebugInfo = Util_Alloc_Init_3D_Double(Diagnostnlevel_id, bm->num_active_habitats, totout, 0.0);
+    boxLayerInfo->DebugFluxInfo = Util_Alloc_Init_3D_Double(2, bm->num_active_habitats, totfluxout, 0.0);
+
+    boxLayerInfo->BB_DL = 0.0;
+    boxLayerInfo->BB_DR = 0.0;
+    boxLayerInfo->PB_DL = 0.0;
+    boxLayerInfo->PB_DR = 0.0;
+
+    boxLayerInfo->DIN = 0.0;
+    
 }
 /**
  * \brief Allocate the population ratios.
@@ -2810,7 +2952,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 void Init_Population_Ratios(MSEBoxModel *bm) {
 	int i, k, ij, b;
 	int sp, update_popratio;
-	double totsum, sp_ageClassSize;
+	double this_totsum, sp_ageClassSize;
 	int stock_id;
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
@@ -2840,15 +2982,15 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 
 						/* Make sure the props sum to one */
 						update_popratio = 0;
-						totsum = 0;
+						this_totsum = 0;
 						for (ij = 0; ij < FunctGroupArray[sp].numStocks; ij++) {
-							totsum = 0;
+							this_totsum = 0;
 							for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
-								totsum += bm->tempPopRatio[ij][sp][b][i];
+								this_totsum += bm->tempPopRatio[ij][sp][b][i];
 							}
-							if (totsum != 1.0) {
+							if (this_totsum != 1.0) {
 								for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
-									bm->tempPopRatio[ij][sp][b][i] /= totsum;
+									bm->tempPopRatio[ij][sp][b][i] /= this_totsum;
 
 								}
 								update_popratio++;

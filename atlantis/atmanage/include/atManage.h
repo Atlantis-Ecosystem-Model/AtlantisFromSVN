@@ -56,13 +56,13 @@
 /***********************************************************************************
 Modelling variables for control of processes within the model
 */
+
+
 extern int need_discard;
 extern int /***catchind, */*flagdropeffort, *MPAKeyMap, *checkedbox;
 
-
 /* External parameters */
 extern double H2Otemp, tot_dyn_sea_area;
-
 extern int it_count, waterboundary;
 
 
@@ -106,6 +106,14 @@ extern int flagcount;
 
 extern double k_avgcount, k_varcount;
 
+
+/**************************************************************************
+ Needed for close kin - leave in atCLoseKin.c for now, may move here later  */
+/*
+double *nsamps_y, ***nsamps_sya, *x, *sx, **inv_totfec_sy, ***n_sya, ****psurv_syay, *****Pr_PO_syaya,
+    *****Pr_HS_syaya, ****Pr_GG_yaya, ****Pr_HS_yaya, *****ncomps_PO_syaya, ****ncomps_HS_yaya,
+    *****Ekin_HS_syaya, *****Ekin_PO_syaya, *****sim_nkin_PO, *****sim_nkin_HS;
+ */
 
 /**************************************************************************
   Function prototypes

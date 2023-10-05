@@ -1229,7 +1229,8 @@ void GetCloseKinNum(MSEBoxModel *bm, int groupIndex, int iyr) {
 //
 //*****************************************************************************
 void RecordHistF(MSEBoxModel *bm, int sp, int iyr) {
-    int minYr, maxYr, ij, k, nf, n, r, sn, rn, den, stage, pid;
+    int minYr, ij, k, nf, n, r, sn, rn, den, stage, pid;
+    //int maxYr;
     double avgPeriod = 0.0;
     double fishableBiomass = 0.0, avgF = 0.0, avgC = 0.0, spbiom, q, sel;
     int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]);
@@ -1342,7 +1343,7 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
     int ns, nc, l;
     int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
     int bin_size = (int)(FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
-    double totsum = 0.0;
+    double this_totsum = 0.0;
     double p_a, sum_p, li;
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].props, (FunctGroupArray[groupIndex].numCohortsXnumGenes), 0.0);
@@ -1351,14 +1352,14 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
     // Find proportions to act as probabilities of selection
     for (nc = 0; nc < Ncohorts; nc++) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] += rawnumdata[nf][r_id][s][nc][itype];
-        totsum += rawnumdata[nf][r_id][s][nc][itype];
+        this_totsum += rawnumdata[nf][r_id][s][nc][itype];
     }
     
     // Normal use to get into proprtons
     for (nc = 0; nc < Ncohorts; nc++) {
-        bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] /= (totsum + small_num);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] /= (this_totsum + small_num);
     }
-    if (!totsum) {
+    if (!this_totsum) {
         fprintf(bm->logFile, "No fish to sample for %s fishery class %d region %d sex %d itype %d - despite wanting to collect %d samples\n", FunctGroupArray[groupIndex].groupCode, nf, r_id, s, itype, sample_size);
         return;
     }

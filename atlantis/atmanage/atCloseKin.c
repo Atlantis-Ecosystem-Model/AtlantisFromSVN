@@ -43,7 +43,8 @@ CKsimulator -  main entry for the CK simulator
 void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     int y = 0, a  = 0, j = 0;
-    int r = 0, s = 0;
+    //int r = 0;
+    int s = 0;
     int l;
     
     //double temp = 0;
@@ -69,9 +70,9 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     int nLinesKinPO = 0, nLinesKinHS = 0;
     int this_min = (int)(bm->RBCestimation.RBCspeciesParam[sp][HistYrMin_id]);
     int this_maxage = (int)(bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]);
-
+        
+    /* Leave here for now */
     //TODO: CHECK ORDER OF DIMENSIONS IN THESE DECLARARIONS VS THEIR USE
-    
     double *nsamps_y = Util_Alloc_Init_1D_Double(nsampy, 0.0);
     double ***nsamps_sya = Util_Alloc_Init_3D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], nsampy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
 
@@ -96,6 +97,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     
     double *****sim_nkin_PO = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
     double *****sim_nkin_HS = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+
     
     Util_Init_1D_Double(bm->CloseKinEst[sp].fec_expo_s, bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], 1.0);
     Util_Init_2D_Double(bm->CloseKinEst[sp].fec_sa, bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id],  0.0);
@@ -291,7 +293,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
                 inv_totfec_sy[s][y] = 1 / stocktot;
             } else {
                 fprintf(bm->logFile, "Time: %e %s  CKsim stocktot <= 0\n", bm->dayt, FunctGroupArray[sp].groupCode);
-                return;
+                //return;  // If this return is real remember to empty out the arrays
             }
         }
     }
@@ -493,7 +495,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     writeCloseKinNcompsfiles(bm, sp, year, bm->CloseKinPOFile,  bm->CloseKinHSFile, sim_nkin_HS, sim_nkin_PO, ncomps_HS_yaya, ncomps_PO_syaya);
     Util_Close_Output_File(bm->CloseKinPOFile);
     Util_Close_Output_File(bm->CloseKinHSFile);
-   
+    
     /* Clean up */
     free1d(nsamps_y);
     free3d(nsamps_sya);
@@ -512,7 +514,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     free5d(Ekin_PO_syaya);
     free5d(sim_nkin_PO);
     free5d(sim_nkin_HS);
-
+   
     return;
 }
 
@@ -625,7 +627,8 @@ FILE * initCloseKinHSFile(MSEBoxModel *bm) {
 }
 
 void writeCloseKinNcompsfiles(MSEBoxModel *bm, int year, int sp, FILE *fidPO, FILE *fidHS, double *****sim_nkin_HS, double *****sim_nkin_PO, double ****ncomps_HS_yaya, double *****ncomps_PO_syaya) {
-    int y, s, f, a, y2, a2, b1, b2;
+    int y, s, a, y2, a2, b1, b2;
+    //int f;
 
     for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {
         for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
@@ -635,12 +638,12 @@ void writeCloseKinNcompsfiles(MSEBoxModel *bm, int year, int sp, FILE *fidPO, FI
                          b1 = y - a;
                          b2 = y2 - a2;
 
-                         fprintf(fidPO, "%e %d %s %d %d %d %d %d %d\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y, a, y2, a2, ((int)ncomps_PO_syaya[s][y][a][y2][a2]), ((int)sim_nkin_PO[s][y][a][y2][a2]));
+                         fprintf(fidPO, "%e %d %s %d %d %d %d %d %d %d\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y, a, y2, a2, ((int)ncomps_PO_syaya[s][y][a][y2][a2]), ((int)sim_nkin_PO[s][y][a][y2][a2]));
                      
                          if (b1<b2) {
-                             fprintf(fidHS, "%e %d %s %d %d %d %d %d %d %e\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y, a, y2, a2, ((int)sim_nkin_HS[s][y][a][y2][a2]), ((int)sim_nkin_HS[s][y][a][y2][a2]), ncomps_HS_yaya[y][a][y2][a2]);
+                             fprintf(fidHS, "%e %d %s %d %d %d %d %d %d %d %e\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y, a, y2, a2, ((int)sim_nkin_HS[s][y][a][y2][a2]), ((int)sim_nkin_HS[s][y][a][y2][a2]), ncomps_HS_yaya[y][a][y2][a2]);
                         } else {
-                            fprintf(fidHS, "%e %d %s %d %d %d %d %d %d %e\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y2, a2, y, a, ((int)sim_nkin_HS[s][y][a][y2][a2]), ((int)sim_nkin_HS[s][y][a][y2][a2]), ncomps_HS_yaya[y][a][y2][a2]);
+                            fprintf(fidHS, "%e %d %s %d %d %d %d %d %d %d %e\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y2, a2, y, a, ((int)sim_nkin_HS[s][y][a][y2][a2]), ((int)sim_nkin_HS[s][y][a][y2][a2]), ncomps_HS_yaya[y][a][y2][a2]);
                             
                             //TODO: ASK Robin if this should be ((int)sim_nkin_HS[s][y2][a2][y][a]), ((int)sim_nkin_HS[s][y2][a2][y][a]).....
                         }

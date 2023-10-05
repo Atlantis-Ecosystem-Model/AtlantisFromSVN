@@ -411,7 +411,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	int isGlobal;
 	double mortality_scalar = 1.0;
     double tot_dis, this_bio, realism_scalar;
-    double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
     int i;
 
     if (verbose > 1) {
@@ -476,6 +475,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 Transfer tracer values from array argument to local variables
 	 (see Table above):
 	 **/
+    Util_Init_1D_Double(initialBiomass, bm->ntracer, 0.0);
     for (i = 0; i < bm->ntracer; i++) {
 		initialBiomass[i] = boxLayerInfo->localWCTracers[i];
     }
@@ -1391,8 +1391,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				bm->boxes[bm->current_box].volume[bm->current_layer]);
 
 	}
-	/* Free up the arrays used in this function */
-	free1d(initialBiomass);
 
 	return;
 }
@@ -1438,7 +1436,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	int fluxnum = -1;
 	HABITAT_TYPES habitat_type = SED;
 	int i, hab;
-	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	int isGlobal;
 
     if (verbose > 1)
@@ -1471,7 +1468,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	 Begin by transferring tracer values from array argument to local variables
 	 (see Table above):
 	 **/
-    
+    Util_Init_1D_Double(initialBiomass, bm->ntracer, 0.0);
 	for (i = 0; i < bm->ntracer; i++)
 		initialBiomass[i] = boxLayerInfo->localSEDTracers[i];
 
@@ -2020,9 +2017,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		Textfile_Dump(bm, llogfp);
         quit("Sediment_Box: Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, smFlux);
 	}
-
-	free1d(initialBiomass);
-
 }
 
 /************ EPIBENTHIC MODULE***************************************************************
@@ -2067,47 +2061,38 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
     double tot_dis, this_bio = 0, realism_scalar;
     
 	int isGlobal;
-	double *initialIceBiomass;
-	double *initialLandBiomass;
     
-	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-
     if (verbose > 1)
         printf("Epibenthic_Box\n");
 
-    if(bm->ice_on == TRUE){
-		initialIceBiomass = Util_Alloc_Init_1D_Double(bm->nicetracer, 0.0);
-	}
-	else{
-		initialIceBiomass = NULL;
-	}
-	if (bm->terrestrial_on){
-		initialLandBiomass = Util_Alloc_Init_1D_Double(bm->nland, 0.0);
-	}	else{
-		initialLandBiomass = NULL;
-	}
 	/* Set pointers to sediment and epibenthic cells */
 
 	/***/
 	/* Set initial tracer values - note vertebrate values are set when
 	 Water_Column_Box are called
 	 */
+    Util_Init_1D_Double(initialSedBiomass, bm->ntracer, 0.0);
+    Util_Init_1D_Double(initialEpiBiomass, bm->ntracer, 0.0);
+    Util_Init_1D_Double(initialWaterBiomass, bm->ntracer, 0.0);
 
 	for (i = 0; i < bm->ntracer; i++) {
 		initialSedBiomass[i] = boxLayerInfo->localSEDTracers[i];
 		initialEpiBiomass[i] = boxLayerInfo->localEPITracers[i];
 		initialWaterBiomass[i] = boxLayerInfo->localWCTracers[i];
 	}
-	if(bm->terrestrial_on){
+	if(bm->terrestrial_on == TRUE){
+        Util_Init_1D_Double(initialLandBiomass, bm->nland, 0.0);
 		for(i = 0; i < bm->nland; i++){
 			initialLandBiomass[i] = boxLayerInfo->localLANDTracers[i];
 		}
 	}
-	for (i = 0; i < bm->nicetracer; i++) {
-		initialWaterBiomass[i] = boxLayerInfo->localICETracers[i];
-	}
+    
+    if(bm->ice_on == TRUE){
+        Util_Init_1D_Double(initialIceBiomass, bm->nicetracer, 0.0);
+        for (i = 0; i < bm->nicetracer; i++) {
+            initialIceBiomass[i] = boxLayerInfo->localICETracers[i];
+        }
+    }
 
 	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -3199,17 +3184,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				TotFlux);
 	}
 
-	/* Free up the arrays used in this function */
-	free1d(initialSedBiomass);
-	free1d(initialEpiBiomass);
-	free1d(initialWaterBiomass);
-	if(bm->ice_on == TRUE){
-		free1d(initialIceBiomass);
-	}
-	if(bm->terrestrial_on){
-		free1d(initialLandBiomass);
-	}
-
 }
 
 
@@ -3259,7 +3233,6 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 	//int fluxnum = -1;
 	HABITAT_TYPES habitat_type = ICE_BASED;
 	int i, hab;
-	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	int isGlobal;
 	double iceFlux = 0.0;
 
@@ -3287,7 +3260,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 	 Begin by transferring tracer values from array argument to local variables
 	 (see Table above):
 	 **/
-
+    Util_Init_1D_Double(initialBiomass, bm->ntracer, 0.0);
 	for (i = 0; i < bm->ntracer; i++){
 		initialBiomass[i] = boxLayerInfo->localICETracers[i];
 	}
@@ -3662,8 +3635,6 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 		Textfile_Dump(bm, llogfp);
         quit("Ice_box: Got an QNAN result box: %d, layer: %d on day: %e, iceflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, iceFlux);
 	}
-
-	free1d(initialBiomass);
 
 }
 

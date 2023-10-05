@@ -1289,7 +1289,7 @@ void Guild_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     double *calcF_sp = Util_Alloc_Init_1D_Double(bm->K_max_co_sp + 1, 0.0); // The +1 is for the primary species
     double *counter_sp = Util_Alloc_Init_1D_Double(bm->K_max_co_sp + 1, 0.0); // The +1 is for the primary species
     double *Fcurr_sp = Util_Alloc_Init_1D_Double(bm->K_max_co_sp + 1, 0.0); // The +1 is for the primary species
-    double calcM, calcF, counter, Fcurr;
+    double counter, Fcurr;
 
     int tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
     int er_case = (int) (FunctGroupArray[sp].speciesParams[estError_id]);

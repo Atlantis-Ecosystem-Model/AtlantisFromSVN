@@ -225,27 +225,15 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if (verbose > 1)
 		printf("Call checking time\n");
     
-    //printf("Time %e Got here A ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
-	/* Check the time */
+    /* Check the time */
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
     
-    //printf("Time %e Got here B ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
      /* Print current time */
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
 
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
-
-    //printf("Time %e Got here C ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
 
     if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose > 0)
@@ -262,16 +250,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 			writeBMLandData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		}
         
-        //printf("Time %e Got here D ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 		ncsync(bm->ncOfid);
 		bm->ncOfdump++;
-        
-        //printf("Time %e Got here E ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
         
 		/* Write summary data */
 		writeBMSummaryData(bm->ncOsumfid, bm->ncOsumdump, bm);
@@ -279,20 +259,12 @@ int runNextTimeStep(MSEBoxModel *bm){
 		ncsync(bm->ncOsumfid);
 		bm->ncOsumdump++;
         
-        //printf("Time %e Got here F ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 		/* Write production/consumption data */
 		writeBMphysData(bm->ncOpcfid, bm->ncOpcdump, bm, 2);
 		writeBMDiagData(bm->ncOpcfid, bm->ncOpcdump, bm, 2);
 		ncsync(bm->ncOpcfid);
 		bm->ncOpcdump++;
         
-        //printf("Time %e Got here G ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
         /* Write annual age structured output - if required */
         if (bm->flag_age_output > 1) {
             writeBMphysData(bm->ncOaafid, bm->ncOaadump, bm, 1);
@@ -301,10 +273,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 
         }
         
-        //printf("Time %e Got here H ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
         /* Write spatial diet information - if required
         if (bm->flagdietcheck && (bm->which_check <= bm->K_num_tot_sp)) {
             writeBMDietData(bm->ncOdietfid, bm->ncOdietdump, bm);   // Now in txt file instead printed out in atbiolmessage.c
@@ -316,10 +284,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 			bm->tout += bm->toutinc;
 	}
     
-    //printf("Time %e Got here I ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
     /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose > 0)
@@ -331,20 +295,14 @@ int runNextTimeStep(MSEBoxModel *bm){
 		ncsync(bm->ncOfishfid);
 		bm->ncOfishdump++;
         
-        //printf("Time %e Got here Jm", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-        
         /* Write details */
 		writeBMphysData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
+        
 		writeBMFisheriesData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
+        
 		ncsync(bm->ncOdetfishfid);
 		bm->ncOdetfishdump++;
         
-        //printf("Time %e Got here K ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
         /* Write annual age structured output - if required */
         if (bm->flag_age_output > 1) {
             writeBMphysData(bm->ncOaacfid, bm->ncOaacdump, bm, 1);
@@ -355,19 +313,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 
         Harvest_Refresh_Fishing_Stats(bm);
 
-        //printf("Time %e Got here L ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 		/* Increment output time */
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
     
-    //printf("Time %e Got here M ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
     /* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
@@ -381,17 +331,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 		memcpy(newlandtr[0], bm->landtr[0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->nland);
 	}
 
-    //printf("Time %e Got here N ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
     /* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
     
-    //printf("Time %e Got here O ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
     if (verbose > 1)
 		printf("Call doing assessment \n");
 
@@ -400,10 +342,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if ((bm->TofY == 0) && bm->flagday)
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
-        
-        //printf("Time %e Got here P ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
         
 #ifdef RASSESS_LINK_ENABLED
         if(bm->UsingRAssess == 1) {
@@ -442,10 +380,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Output_Mort_Estimates(bm, logfp);
 		Ecology_Output_Mort_Per_Pred_Estimates(bm, logfp);
         
-        //printf("Time %e Got here Q ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-        
 		if (bm->flag_fisheries_on) {
 			//printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
@@ -453,26 +387,13 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Manage_Annual_Calculations(bm, logfp);
 			Annual_Mgmt_Implementation(bm, logfp);
             
-            //printf("Time %e Got here R ", bm->dayt);
-            fflush(stdout);
-            fflush(stderr);
-
 			Update_Harvest_Index_Values(bm, logfp);
 			Manage_Update_Indices(bm, logfp);
-
-            //printf("Time %e Got here S ", bm->dayt);
-            fflush(stdout);
-            fflush(stderr);
 
 			//Annual_Fisheries_Mgmt(&bm, logfp);
 			if (bm->flagecon_on)
 				Economic_Annual(bm, logfp);
 			Harvest_Annual_Reset(bm, logfp);
-            
-            //printf("Time %e Got here T ", bm->dayt);
-            fflush(stdout);
-            fflush(stderr);
-
 		}
 
 	}
@@ -493,16 +414,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Economics(bm, logfp);
 		}
         
-        //printf("Time %e Got here U ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 		Manage_Calculate_Total_Effort(bm, logfp);
-        
-        //printf("Time %e Got here V ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 
 		/* To increase speed in debugging use this to provide fisheries with catches
 		 while skipping biology.
@@ -523,34 +435,15 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Annual(bm, logfp);
 		}
         
-        //printf("Time %e Got here W ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-        
         if (verbose > 1)
 			printf("Call update of cohorts\n");
 
         /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
-        
-        //printf("Time %e Got here X ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-        
         Ecology_Update_Vertebrate_Cohorts(bm, logfp);
-        
-        //printf("Time %e Got here Y ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
         
         /* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
-        
-        //printf("Time %e Got here Z ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
         
         if (verbose > 1)
             printf("Call migration of vertebrates\n");
@@ -561,17 +454,7 @@ int runNextTimeStep(MSEBoxModel *bm){
             Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
         }
         
-        //printf("Time %e Got here AA ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
-
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-        
-        //printf("Time %e Got here AB ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
         
         if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
@@ -579,11 +462,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
         
-        //printf("Time %e Got here AC ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
-
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
@@ -592,11 +470,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call ecology\n");
         
-        //printf("Time %e Got here AD ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
-
         /* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {
 
@@ -621,7 +494,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 					sprintf(keystrname, "After box %d", b);
 					Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_tr, keystrname, logfp);
 				}
-                
             } else {
                 /** Call external vertebrates code by Marie Savina **/
 
@@ -636,22 +508,9 @@ int runNextTimeStep(MSEBoxModel *bm){
             }
 		}
         
-        //printf("Time %e Got here AE ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 		Ecology_Starve_Notice(bm, logfp);
-        
-        //printf("Time %e Got here AF ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
 
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
-
-        //printf("Time %e Got here AG ", bm->dayt);
-        fflush(stdout);
-        fflush(stderr);
-
 	}
 
     /*
@@ -668,11 +527,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		//physics(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     }
     
-    //printf("Time %e Got here AH ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
-
     #ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
 	//    CLAM_Check_Indicators(&bm);
@@ -689,11 +543,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Boundary stuff */
 	boundaries(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
-    //printf("Time %e Got here AI ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
-
 	//fprintf(bm->logFile, "end of boundaries - Arsenic in wc 1:0 = %e\n", newwctr[1][0][1499]);
 	//fprintf(bm->logFile, "end of boundaries - Arsenic in sed 1:0 = %e\n", newsedtr[1][0][1499]);
 
@@ -705,11 +554,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->icenz * (long unsigned int)bm->ntracer);
 	}
     
-    //printf("Time %e Got here AJ ", bm->dayt);
-    //fflush(stdout);
-    //fflush(stderr);
-
-
 //	if(bm->terrestrial_on){
 //		memcpy(bm->landtr[0], newlandtr[0], sizeof(double) * bm->nbox * bm->nland);
 //	}
@@ -725,7 +569,6 @@ int runNextTimeStep(MSEBoxModel *bm){
         Check_Contam_Totals(bm);
     }
 
-    //printf("Time %e Got here AK\n", bm->dayt);
     fflush(stdout);
     fflush(stderr);
 

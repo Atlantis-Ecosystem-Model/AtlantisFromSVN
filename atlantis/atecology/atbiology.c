@@ -258,7 +258,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 		Box_Ice_Light_Level(bm, pBox, llogfp);				// Light inside the ice
 	}
 	Box_Light_Process(bm, pBox, llogfp);
-
+    
 	/* Calculate oxygen depth */
 	Box_O2_Depth_Process(bm, pBox);
 
@@ -297,59 +297,12 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
 	int numicelayer = pBox->ice.currentnz; /* Number of cells in ICE */
-	BoxLayerValues *boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
-	/* Set-up debugging arrays */
-	int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
-	//int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
-	int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
     if (verbose > 1)
 		printf("Doing Box_Bio_Process\n");
     
     /** Allocate memory to store all of the box layer information */
 	//printf("Creating boxLayer arrays\n");
-
-	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
-	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
-	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
-	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
-	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
-	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
-	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
-	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
-
-	/** Allocate storage for the local copies of the tracers and flux values */
-	boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
-	boxLayerInfo->localWCFlux = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
-
-	boxLayerInfo->localSEDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-	boxLayerInfo->localSEDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-
-	boxLayerInfo->localEPITracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-	boxLayerInfo->localEPIFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-
-	/* Number of ice tracers is the same as the number of wc tracers as the tracers are added onto the end of tinfo.*/
-	boxLayerInfo->localICETracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-	boxLayerInfo->localICEFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-
-	boxLayerInfo->localLANDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-	boxLayerInfo->localLANDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
-
-	boxLayerInfo->localDiagTracers = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
-	boxLayerInfo->localDiagFlux = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
-
-	boxLayerInfo->localFishTracers = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
-	boxLayerInfo->localFishFlux = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
-
-	boxLayerInfo->DebugInfo = Util_Alloc_Init_3D_Double(Diagnostnlevel_id, bm->num_active_habitats, totout, 0.0);
-	boxLayerInfo->DebugFluxInfo = Util_Alloc_Init_3D_Double(2, bm->num_active_habitats, totfluxout, 0.0);
-
-	boxLayerInfo->BB_DL = 0.0;
-	boxLayerInfo->BB_DR = 0.0;
-	boxLayerInfo->PB_DL = 0.0;
-	boxLayerInfo->PB_DR = 0.0;
-
-	boxLayerInfo->DIN = 0.0;
 
 	//	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;
@@ -640,41 +593,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	/* Calculate new detrital depth */
 	bm->boxes[bm->current_box].sm.detdepth = bm->boxes[bm->current_box].sm.detdepth + Enviro_turb * BioturbEnh / DRdepth * (1.0 - exp(-K_TUR_DEP / (DRdepth
 			+ small_num)));
-
-	/* Free up the allocated memory */
-	free1d(boxLayerInfo->localWCTracers);
-	free1d(boxLayerInfo->localSEDTracers);
-	free1d(boxLayerInfo->localEPITracers);
-	free1d(boxLayerInfo->localICETracers);
-	free1d(boxLayerInfo->localLANDTracers);
-
-	free1d(boxLayerInfo->localWCFlux);
-	free1d(boxLayerInfo->localSEDFlux);
-	free1d(boxLayerInfo->localEPIFlux);
-	free1d(boxLayerInfo->localICEFlux);
-	free1d(boxLayerInfo->localLANDFlux);
-	
-	free1d(boxLayerInfo->localDiagFlux);
-	free1d(boxLayerInfo->localDiagTracers);
-	free1d(boxLayerInfo->localFishFlux);
-	free1d(boxLayerInfo->localFishTracers);
-
-	//if(verbose > 0)
-	//	printf("Free debug info\n");
-
-	free3d(boxLayerInfo->DebugInfo);
-	free3d(boxLayerInfo->DebugFluxInfo);
-
-	d_free2longd(boxLayerInfo->NutsProd);
-	d_free3longd(boxLayerInfo->NutsProdGlobal);
-	d_free2longd(boxLayerInfo->NutsLost);
-	d_free3longd(boxLayerInfo->NutsLostGlobal);
-	d_free2longd(boxLayerInfo->DetritusProd);
-	d_free3longd(boxLayerInfo->DetritusProdGlobal);
-	d_free2longd(boxLayerInfo->DetritusLost);
-	d_free3longd(boxLayerInfo->DetritusLostGlobal);
-
-	free(boxLayerInfo);
     
     /*
     pid = FunctGroupArray[8].contamPropTracers[3][0];

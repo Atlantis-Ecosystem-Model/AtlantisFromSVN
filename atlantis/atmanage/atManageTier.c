@@ -248,9 +248,6 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     printf("Doing Tiered Assessment - Deal with old TAcs and historical catches\n");
     
 	/******* Calculate average current catch and discard rate - from catch data *******/
-    //if (bm->dayt > 10584)
-    //    printf("About to do tier averages\n");
-
     if (tier > tier0)
         Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, llogfp);
 
@@ -3666,9 +3663,6 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
          return 1;
     }
     
-
-    printf("About to do Market test for %s\n", FunctGroupArray[sp].groupCode);
-
     // MARKET TEST
     // if recent catches are greater than long-term catches, breakout and do an assessment
     // the problem with testing this breakout rule however is that we pretty much assume that
@@ -3683,15 +3677,11 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
         }
     }
     
-    printf("About to do test for %s vs threshold %e for this_year %d (%d)\n", FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesParam[sp][trigger_threshold_id], this_year, (this_year - 1));
-    
     // it is more than likely that this test will be triggered.
     if (lastC > (bm->RBCestimation.RBCspeciesParam[sp][trigger_threshold_id] * bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[this_year - 1])) {
         TACcaptured = TRUE;
     }
 
-    printf("About to do print to logfile %s with TACcaptured %d\n", FunctGroupArray[sp].groupCode, TACcaptured);
-                  
     fprintf(bm->logFile, "Time: %e %s CATCH TRIGGER %f %f\n", bm->dayt, FunctGroupArray[sp].groupCode, lastC, bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[this_year - 1]);
     fprintf(bm->logFile, "Time: %e %s TRIGGER species: last catch: %f threshold * last RBC: %f  TACcaptured: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, lastC, bm->RBCestimation.RBCspeciesParam[sp][trigger_threshold_id] * bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[this_year - 1], TACcaptured);
 
@@ -3701,8 +3691,6 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
         return 1;
     }
 
-    printf("About to do stock test for %s\n", FunctGroupArray[sp].groupCode);
-           
     // STOCK TEST
     // if recent CPUE is less than long-term catches, breakout and do an assessment
     // use a catch weighted CPUE ?
@@ -3723,13 +3711,10 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
         }
     }
     
-    printf("About to do 10year test for %s\n", FunctGroupArray[sp].groupCode);
-    
     /* (long-term) calculate 10-year trend */
     /* over past 4 years */
+    Util_Init_1D_Double(bm->RBCestimation.catchwghtCPUE, bm->RBCestimation.TriggerCheckPeriod, 0.0);
     for (lag = bm->RBCestimation.LagPeriod; lag >= 0; lag--){
-        bm->RBCestimation.catchwghtCPUE = Util_Alloc_Init_1D_Double(bm->RBCestimation.TriggerCheckPeriod, 0.0);
-
         for (y = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - bm->RBCestimation.TriggerCheckPeriod - lag); y < (this_year - 1 - lag); y++){
             totCatch = 0;
             for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
@@ -3862,7 +3847,8 @@ void CalculateNonIndicatorRBC(MSEBoxModel *bm, int sp, int isim, int year){
 //
 //******************************************************************************
 void Check_Indicator_Links(MSEBoxModel *bm, int year) {
-    int y, yy, r, f, lag, sp, ind_sp, ref_sp, ref_spB, my_category, that_category, itier, maxTier, maxCount = 0;
+    int y, yy, r, f, lag, sp, ind_sp, ref_sp, ref_spB, my_category, that_category, itier, maxTier,
+        maxCount = 0, starty = 0, endy = 0;
     double diff, closest_slope, closest_slopeB, buffer, totCatch, step1, step2;
     
     printf("Doing Check_Indicator_Links\n");
@@ -3883,11 +3869,24 @@ void Check_Indicator_Links(MSEBoxModel *bm, int year) {
     // Including check direction of change (increase or decrease in catch) - could use B, CPUE as alternatives
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isImpacted == TRUE) {
+            
+            printf("Doing Check_Indicator_Links Doing species %s ", FunctGroupArray[sp].groupCode);
+            
+            Util_Init_1D_Double(bm->RBCestimation.catchwghtCPUE, bm->RBCestimation.GradientWindow, 0.0);
+            Util_Init_1D_Double(bm->RBCestimation.catchwght, bm->RBCestimation.GradientWindow, 0.0);
             for (lag = bm->RBCestimation.GradientPeriod; lag >= 0; lag--){
-                bm->RBCestimation.catchwghtCPUE = Util_Alloc_Init_1D_Double(bm->RBCestimation.GradientWindow, 0.0);
-                bm->RBCestimation.catchwght = Util_Alloc_Init_1D_Double(bm->RBCestimation.GradientWindow, 0.0);
-
-                for (y = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - bm->RBCestimation.GradientWindow - lag); y < (year - 1 - lag); y++){
+                
+                printf("Doing Check_Indicator_Links Doing species %s lag %d (RBCestimation.GradientPeriod: %d)\n", FunctGroupArray[sp].groupCode, lag, bm->RBCestimation.GradientPeriod);
+                
+                starty = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - bm->RBCestimation.GradientWindow - lag);
+                
+                if (starty < 0)
+                    starty = 0;
+                endy = (year - 1 - lag);
+                if (endy < 0)
+                    endy = 0;
+                
+                for (y = starty; y < endy; y++){
                     totCatch = 0;
                     for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
                         for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
@@ -3896,6 +3895,10 @@ void Check_Indicator_Links(MSEBoxModel *bm, int year) {
                     }
             
                     yy = y - (year - bm->RBCestimation.GradientPeriod) + 1 + lag;  // TODO: Check whether this should be a different period - is it ok like this?
+                    
+                    if (yy < 0)
+                        yy = 0;
+
                     for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
                         for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
                             bm->RBCestimation.catchwghtCPUE[yy] += (bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y] / totCatch) * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][y];

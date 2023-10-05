@@ -156,7 +156,9 @@ Local Modelling variables
 */
 
 
-extern int **recover_help, **starve_vert, **nSTOCK, **shiftVERTON, **prey_counted, *mig_returners;
+extern int **recover_help, **starve_vert, **nSTOCK, **shiftVERTON, **prey_counted, *mig_returners, *active_den, *not_finished, *ngene_done, *stock_done;
+//extern *mig_status;
+
 
 extern double ***AGE_stock_struct_prop, // Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock
 	****newden, ***init_stock_struct_prop, ****recVERTpopratio,
@@ -165,13 +167,17 @@ extern double ***AGE_stock_struct_prop, // Also updated in Prepare_Age_Distrib -
 	**VERTabund_check, **sumSTOCK, **Tchange, **roc,
 	**spSTOCKprop, **recSTOCK, **tot_yoy, ***VERTinfo,
 	**stock_prop, **totden, **recruit_vdistrib, **totden_check,
-	**tempdistrib, **PHchange, **Schange,
-	*sizeMinMax, *adults_spawning, **SUPPdistrib,
-	*recover_help_set, *BED_scale, **KDENR,
-	***PREYinfo, ***GRAZEinfo, ***EATINGinfo,
+	**tempdistrib, **PHchange, **Schange, *adults_spawning,
+	*sizeMinMax, **SUPPdistrib, *recover_help_set, *BED_scale,
+	***PREYinfo, ***GRAZEinfo, ***EATINGinfo, **KDENR, *yoy,
 	***FEEDinfo, **step1distrib, **CATCHEATINGinfo,
 	**CATCHGRAZEinfo, **boxden, ****currentden, **leftden, *newden_sum,
-    ***preyamt, *totad, *totboxden, *totroc;
+    ***preyamt, *totad, *totboxden, *totroc, *lostden_zero, *totsum,
+    *totksum, *tot_new_mat, *coming_SPden, *numbers_entering,
+    *numbers_already_present;
+
+extern double *initialIceBiomass, *initialLandBiomass, *initialBiomass,
+    *initialSedBiomass, *initialEpiBiomass, *initialWaterBiomass;
 
 extern double ****readinpopratio;
 
