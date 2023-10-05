@@ -40,7 +40,7 @@ WARN += -Wformat-overflow
 # Needed for Docker (uncomment if commented out)
 WARN += -Wno-error=unused-but-set-variable
 WARN += -Wno-error=misleading-indentation
-W#ARN += -Wno-error=implicit-function-declaration
+WARN += -Wno-error=implicit-function-declaration
 
 # Comment out to run Docker - needed on Mac
 #WARN += -Wno-error=pointer-bool-conversion
