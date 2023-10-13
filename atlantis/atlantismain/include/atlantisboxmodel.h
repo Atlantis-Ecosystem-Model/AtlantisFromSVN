@@ -951,14 +951,12 @@ typedef enum {
     catch_allowed,                      /* Catch currently allowed to take (quota - cumulative catch) */
     flagquota_id,
     marketwgt_id,                       /* Market weighting for amount of fish feed to each market */
-    co_sp_catch_id,                     /* ID of companion in companion TAC */
     flagF_id,                           /* flag indicating whether fishing mortalities being used instead of effort model */
     mFC_id,
     mFC_num_changes_id,
     flagFchange_id,
     desired_chrt_id,
     origprice_id,
-    co_sp_catch2_id,                    /* ID of companion in companion TAC */
     incidmort_id,
     TAC_num_changes_id,
     mFC_start_age_id,
@@ -1679,6 +1677,7 @@ typedef enum {
     estCV_id, /* FLag indicating broken stick perfect knowledge bias typew */
     estBias_id, /* FLag indicating broken stick perfect knowledge error level typew */
 	coType_id,
+    max_co_sp_id, // Maximum number of companion species
     done_Co_sp_id,
 	isbiogenhab_id,
 	Age50pcntV_id,
@@ -2939,7 +2938,7 @@ typedef struct {
     int UseTriggerMgmt; /* Whether using trigger based management - so basically rolling TAC until trigger conditions met */
     int ProjYr; /* Length of the projeciton period of assessments */
     double  ThresholdDepletion; /* Threshold for depletion levels for PGMSY */
-    double ThresholdBound; /* Bound on depletion levels for PGMSY */
+    double ThresholdBound; /* Bound on convergence of depletion levels for PGMSY */
     int MaxIteration; /* Maximum iterations allowed in PGMSY */
     
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */

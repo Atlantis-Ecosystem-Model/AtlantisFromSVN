@@ -9335,7 +9335,57 @@ basketTAC_MA  1
 45
 
 # Maximum number of companions in a companion TAC
-max_co_sp  2
+K_max_co_sp  2
+
+# Type of companion TAC (1 = weakest link dictates quota, 1 = strongest link dictates quota)
+max_co_sp_FPL      0
+max_co_sp_FPS      0
+max_co_sp_FPO      0
+max_co_sp_FVD      0
+max_co_sp_FVV      1
+max_co_sp_FVS      0
+max_co_sp_FVT      0
+max_co_sp_FVO      0
+max_co_sp_FVB      0
+max_co_sp_FMM      0
+max_co_sp_FMN      0
+max_co_sp_FBP      0
+max_co_sp_FDD      0
+max_co_sp_FDS      0
+max_co_sp_FDB      2
+max_co_sp_FDC      1
+max_co_sp_FDO      0
+max_co_sp_FDE      2
+max_co_sp_FDF      2
+max_co_sp_FDM      0
+max_co_sp_FDP      0
+max_co_sp_SHB      2
+max_co_sp_SHD      0
+max_co_sp_SHC      2
+max_co_sp_SHP      0
+max_co_sp_SHR      0
+max_co_sp_SSK      0
+max_co_sp_SB       0
+max_co_sp_SP       0
+max_co_sp_REP      1
+max_co_sp_PIN      0
+max_co_sp_WDG      0
+max_co_sp_WHB      0
+max_co_sp_WHS      0
+max_co_sp_WHT      0
+max_co_sp_ZL       0
+max_co_sp_BD       0
+max_co_sp_MA       0
+max_co_sp_BFS      0
+max_co_sp_BFD      0
+max_co_sp_BFF      0
+max_co_sp_BG       0
+max_co_sp_BMS      0
+max_co_sp_BMD      0
+max_co_sp_BML      0
+max_co_sp_CEP      0
+max_co_sp_PWN      0
+
 
 # Identity of companions in companion TAC - for all entries must have as many entries as 
 # for max_co_sp. If there are not enough (or any) companions then for all extra entries 
@@ -9538,312 +9588,310 @@ coType_PWN      1
 
 # Vectors indicating ratio of catch of compannion group identified above with each group in each fishery
 # Assumes fisheries in order as per your fisheries definition file,
-co_sp_catch_FPS  33
+FPS_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FPL  33
+FPS_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FPO  33
+FPL_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FVD  33
+FPL_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FVV  33
+FPO_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FPO_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVD_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVD_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVV_co_sp_catch1  33
 0 0 0 0 0.05 2.0 0 0 0 0 0 0 0.16 0.19 0.25 0.1 0 0.04 41.06 0 0 0 0 0 0 0.12 0.25 0 0 449.5 0 0 0
 
-co_sp_catch_FVS  33
+FVV_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FVT  33
+FVS_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FVO  33
+FVS_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch_FVB  33
+FVT_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVT_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVO_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVO_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FVB_co_sp_catch1  33
 0 0 0 0 0 2.7 0 0 0 0 0 0 2.85 0.8 1.7 0.98 0 2.3 0 0 0 0 0 0 0 0 0 0 0 0.16 0 0 0
 
-co_sp_catch_FMM  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FMN  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FBP  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDD  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDS  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDB  33
-0 0 0 0 0 0.00025 0 0 0 0 0 0 0 59.95 15.28 21.85 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDC  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDO  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDE  33
-0 0 0 0 0 0.12 0 0 0 0 0 0 0 76.20 46.0 3.1 0 32.0 0.003 0 0.0006 0 0 0 0 1.95 0 0 0 0.0037 0 0 0
-
-co_sp_catch_FDF  33
-0 0 0 0 0 8.15 0 0 0 0 0 0 0 0.015 0.022 0.33 0 0.03 358.4 0 1508.5 0 0 0 0 0.5 0 0 0 272.25 0 0 0
-
-co_sp_catch_FDM  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_FDP  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SHD  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SHB  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SHC  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0.001 0 0.00025 0 0 0 0 0 0 0 0 0 1.5 0 0 0 0 0 0 0
-
-co_sp_catch_SHP  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SHR  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SSK  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SB   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SP   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_REP  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_WDG  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_PIN  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_WHB  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_WHS  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_WHT  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_ZL   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_ZG   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BFS  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BFD  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BFF  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BG   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BMS  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BMD  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BML  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_CEP  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_PWN  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BC   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_BD   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_MB   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_MA   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch_SG   33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-# Vectors indicating ratio of catch of second companion group identified
-# above with each group in each fishery
-co_sp_catch2_FPS  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FPL  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FPO  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FVD  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FVV  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FVS  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FVT  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FVO  33
-0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-
-co_sp_catch2_FVB  33
+FVB_co_sp_catch2  33
 0 0 0 0 0 0.33 0 0 0 0 0 0 0 60.8 78.3 3.0 0 73.8 0 0 0 0 0 0 0 0 0 0 0 0.0005 0 0 0
 
-co_sp_catch2_FMM  33
+FMM_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FMN  33
+FMM_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FBP  33
+FMN_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FDD  33
+FMN_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FDS  33
+FBP_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FDB  33
+FBP_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDD_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDD_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDS_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDS_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDB_co_sp_catch1  33
+0 0 0 0 0 0.00025 0 0 0 0 0 0 0 59.95 15.28 21.85 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDB_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 197.6 4.95 0 0 0 0 0 0 0 0 0 0 0.0045 0 0 0 0 0 0 0
 
-co_sp_catch2_FDC  33
+FDC_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FDO  33
+FDC_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FDE  33
+FDO_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDO_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+FDE_co_sp_catch1  33
+0 0 0 0 0 0.12 0 0 0 0 0 0 0 76.20 46.0 3.1 0 32.0 0.003 0 0.0006 0 0 0 0 1.95 0 0 0 0.0037 0 0 0
+
+FDE_co_sp_catch2  33
 0 0 0 0 0 0.38 0 0 0 0 0 0 0.35 1.25 0.6 1.0 0 0.45 0 0 0 0 0 0 0 0 0 0 0 6.5 0 0 0
 
-co_sp_catch2_FDF  33
+FDF_co_sp_catch1  33
+0 0 0 0 0 8.15 0 0 0 0 0 0 0 0.015 0.022 0.33 0 0.03 358.4 0 1508.5 0 0 0 0 0.5 0 0 0 272.25 0 0 0
+
+FDF_co_sp_catch2  33
 0 0 0 0 0 3.0 0 0 0 0 0 0 0 0.015 0.013 0.3 0 0.015 0 0 0 0 0 0 0 0 0 0 0 1769.95 0 0 0
 
-co_sp_catch2_FDM  33
+FDM_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_FDP  33
+FDM_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SHD  33
+FDP_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SHB  33
+FDP_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SHC  33
+SHD_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+SHD_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+SHB_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+SHB_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+SHC_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0.001 0 0.00025 0 0 0 0 0 0 0 0 0 1.5 0 0 0 0 0 0 0
+
+SHC_co_sp_catch2  33
 0 0 0 0 0 4.7 0 0 0 0 0 0 0 0.003 0.035 0.0025 0 0 460.0 0 0 0 0 0 0 0.1 0 0 0 453.5 0 0 0
 
-co_sp_catch2_SHP  33
+SHP_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SHR  33
+SHP_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SSK  33
+SHR_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SB   33
+SHR_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SP   33
+SSK_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_REP  33
+SSK_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_WDG  33
+SB_co_sp_catch1   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_PIN  33
+SB_co_sp_catch2   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_WHB  33
+SP_co_sp_catch1   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_WHS  33
+SP_co_sp_catch2   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_WHT  33
+REP_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_ZL   33
+REP_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_ZG   33
+WDG_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BFS  33
+WDG_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BFD  33
+PIN_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BFF  33
+PIN_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BG   33
+WHB_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BMS  33
+WHB_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BMD  33
+WHS_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BML  33
+WHS_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_CEP  33
+WHT_co_sp_catch1  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_PWN  33
+WHT_co_sp_catch2  33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BC   33
+ZL_co_sp_catch1   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_BD   33
+ZL_co_sp_catch2   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_MB   33
+ZG_co_sp_catch1   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_MA   33
+ZG_co_sp_catch2   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
-co_sp_catch2_SG   33
+BFS_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BFS_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BFD_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BFD_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BFF_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BFF_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BG_co_sp_catch1   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BG_co_sp_catch2   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BMS_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BMS_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BMD_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BMD_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BML_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BML_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+CEP_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+CEP_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+PWN_co_sp_catch1  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+PWN_co_sp_catch2  33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BC_co_sp_catch1   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BC_co_sp_catch2   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BD_co_sp_catch1   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+BD_co_sp_catch2   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+MB_co_sp_catch1   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+MB_co_sp_catch2   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+MA_co_sp_catch1   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+MA_co_sp_catch2   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+SG_co_sp_catch1   33
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+SG_co_sp_catch2   33
 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
 ## Proportion of spawning grounds closed when trading off vs TAC reduction

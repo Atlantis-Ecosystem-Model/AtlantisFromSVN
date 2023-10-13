@@ -542,6 +542,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[regionalSP_id], "%s", "regionalSP");
 	sprintf(paramStrings[basketSP_id], "%s", "basketSP");
 	sprintf(paramStrings[basket_size_id], "%s", "basket_size");
+    sprintf(paramStrings[max_co_sp_id], "%s", "max_co_sp_");
 	sprintf(paramStrings[coType_id], "%s", "coType_");
 	sprintf(paramStrings[tac_resetperiod_id], "%s", "tac_resetperiod");
 	sprintf(paramStrings[aquacult_age_harvest_id], "%s", "_age_harvest");
@@ -585,8 +586,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[imposecatchend_id], "%s", "imposecatchend_");
 	sprintf(bm->SP_FISHERYprmsName[FC_reportscale_id], "%s", "reportscale_");
 	sprintf(bm->SP_FISHERYprmsName[trip_lim_id], "%s", "TripLimit_");
-	sprintf(bm->SP_FISHERYprmsName[co_sp_catch_id], "%s", "co_sp_catch_");
-	sprintf(bm->SP_FISHERYprmsName[co_sp_catch2_id], "%s", "co_sp_catch2_");
 	sprintf(bm->SP_FISHERYprmsName[prop_spawn_close_id], "%s", "prop_spawn_close_");
 	sprintf(bm->SP_FISHERYprmsName[TAC_id], "%s", "TAC_");
 	sprintf(bm->SP_FISHERYprmsName[FC_case_id], "%s", "FC_case");

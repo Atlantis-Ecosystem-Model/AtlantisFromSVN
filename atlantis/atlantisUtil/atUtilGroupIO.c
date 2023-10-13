@@ -728,6 +728,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		/* Set to Null now so we can work out if its allocated later */
 		FunctGroupArray[i].co_sp = NULL;
+        FunctGroupArray[i].co_sp_catch = NULL;
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
@@ -1280,6 +1281,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
         if (FunctGroupArray[i].co_sp)
             i_free1d(FunctGroupArray[i].co_sp);
+        if (FunctGroupArray[i].co_sp_catch)
+            free2d(FunctGroupArray[i].co_sp_catch);
 	}
 
 	free(FunctGroupArray);

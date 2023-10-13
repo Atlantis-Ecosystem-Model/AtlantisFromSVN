@@ -316,7 +316,9 @@ typedef struct {
     double *speciesParams;
     double **cohortSpeciesParams;
     double **spawnSpeciesParams;
+    
     int *co_sp;
+    double **co_sp_catch;
 
     long double **preyEaten;			/** Prey eaten in each habitat type */
     long double ***preyEatenGlobal;
