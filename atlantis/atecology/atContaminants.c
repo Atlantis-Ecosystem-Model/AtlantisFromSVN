@@ -1839,7 +1839,7 @@ void Age_Contaminants_Store(MSEBoxModel *bm, int sp, int cohort, int nextcid, do
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         cid = FunctGroupArray[sp].contaminantTracers[cohort][cIndex];
         cGroupLevel = bm->boxes[bm->current_box].tr[bm->current_layer][cid];
-        FunctGroupArray[sp].agingContam[nextcid][cIndex] = cGroupLevel * this_p_ageup;
+        FunctGroupArray[sp].agingContam[nextcid][cIndex][bm->current_box][bm->current_layer] = cGroupLevel * this_p_ageup;
         bm->boxes[bm->current_box].tr[bm->current_layer][cid] -= (cGroupLevel * this_p_ageup);
         // Remove it here so transferred to next class with aging
         
@@ -1852,9 +1852,8 @@ void Age_Contaminants_Update(MSEBoxModel *bm, int sp, int cohort, double denup, 
     
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         cid = FunctGroupArray[sp].contaminantTracers[cohort][cIndex];
-        cGroupLevel = bm->boxes[bm->current_box].tr[bm->current_layer][cid];
-        
-        bm->boxes[ij].tr[k][cid] += FunctGroupArray[sp].agingContam[cohort][cIndex];
+        bm->boxes[ij].tr[k][cid] += FunctGroupArray[sp].agingContam[cohort][cIndex][ij][k];
         // Add stuff being transferred
+        //TODO: Need to think about how to handle this if the new age group isn't present in this water column and layer...
     }
 }
