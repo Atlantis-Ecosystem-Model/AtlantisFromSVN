@@ -20,8 +20,9 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <unistd.h>
-
-#include "atManage.h"
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /** Prototypes ***/
 FILE * initCloseKinCatchFile(MSEBoxModel *bm);

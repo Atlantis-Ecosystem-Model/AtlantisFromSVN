@@ -34,7 +34,6 @@ WARN += -Warray-bounds
 #WARN += -Werror
 
 # Comment out for Mac
-WARN += -Wno-error=unused-but-set-variable
 WARN += -Wformat-overflow
 
 # Needed for Docker (uncomment if commented out)

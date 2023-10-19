@@ -7,6 +7,6 @@ RUN gcc -v
 
 RUN cd /app/atlantis && aclocal && autoheader && autoconf && automake -a && ./configure && make && make install
 
-WORKDIR /Users/ful083/AtlantisRepository/AtlantisCurrentTrunk
+WORKDIR /Users/ful083/Git/AtlantisDockerTest
 
 CMD ./RunAtlantis.sh

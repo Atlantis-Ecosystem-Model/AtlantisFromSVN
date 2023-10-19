@@ -3749,14 +3749,14 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
         }
     }
 
-    printf("For %s no incr check and return\n", FunctGroupArray[sp].groupCode);
-    
     if (!STincr && !LTincr) {
         fprintf(bm->logFile, "Time: %e %s TRIGGER species BREAKOUT: CPUE test\n", bm->dayt, FunctGroupArray[sp].groupCode);
         fprintf(bm->logFile, "Time: %e %s STincr: %d LTincr: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, STincr, LTincr);
         bm->RBCestimation.RBCspeciesParam[sp][Assess_id] = TRUE;
         return 1;
     } else {
+        printf("For %s no incr check and return\n", FunctGroupArray[sp].groupCode);
+        
         fprintf(bm->logFile, "Time: %e %s TRIGGER species ROLLOVER\n", bm->dayt, FunctGroupArray[sp].groupCode);
         bm->RBCestimation.RBCspeciesParam[sp][Assess_id] = FALSE;
         return 0;
