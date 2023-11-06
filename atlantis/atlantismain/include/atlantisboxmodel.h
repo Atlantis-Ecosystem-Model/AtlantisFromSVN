@@ -441,6 +441,7 @@ typedef enum {
 //#define small_num (double) 1e-08
 #define small_num (double) 0.0000000000000001
 #define buffer_rounding 0.000001
+#define buffer_ratio 0.0000000000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
 #define mg_2_g 0.02 			 /* mg C converted to wet weight in kg == 20 / 1000 */
@@ -4715,6 +4716,9 @@ typedef struct {
 
 	/** Additional tracer information */
 	int track_atomic_ratio;
+    int flagratio_warn;
+    double N_to_C;
+    double N_to_P;
 	AtomicRatioStructure *atomicRatioInfo;
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */

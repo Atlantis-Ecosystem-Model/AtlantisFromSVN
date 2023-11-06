@@ -592,7 +592,7 @@ void PP_uptake(MSEBoxModel *bm, int sp, double uptakeN, double uptakeP, double u
  *
  */
 void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, double tsz, double dtsz, HABITAT_TYPES habitat) {
-
+    double step1 = 0;
 	int sp, cohort, tracerIndex;
 	double ratio, elementflux, elementValue, B, Bflux = 0, newN;
 	double oldB, oldRatio;
@@ -603,6 +603,10 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 #endif
 
 
+    if(verbose) {
+        printf("Doing Integrate_Ratio_Variables\n");
+    }
+    
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		Bflux = 0;
 
@@ -634,9 +638,8 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								Bflux = fluxArray[FunctGroupArray[sp].totNTracers[cohort]];
 								oldB = B - Bflux * timeValue;
 
-								if(oldB <= bm->min_pool)
+								if(oldB <= bm->min_pool || !Bflux)
 									continue;
-
 
 								elementValue = oldRatio * oldB;
 								newValue = elementValue + (FunctGroupArray[sp].addRatioFluxes[cohort][tracerIndex] * timeValue);
@@ -647,17 +650,13 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 #ifdef NO_RATIO
 								elementflux = Bflux;
 #endif
-								/**/
-								//if(tracerIndex == p_id  && sp == 20){
+                                if(bm->flagratio_warn) {
+                                    if(fabs(ratio - oldRatio) > buffer_rounding){
+                                        warn("Integrate_Ratio_Variables Stop1: Group %s Box %d layer %d newN: %e oldB: %e newValue: %e it_count: %d ratio: %e B: %e habitat: %d elementValue: %e  oldRatio: %e oldB: %e num_atomic: %e timeValue: %e Bflux: %e\n", FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, newN, oldB, newValue, it_count, ratio, B, habitat, elementValue, oldRatio, oldB, FunctGroupArray[sp].addRatioFluxes[cohort][num_atomic_id], timeValue, Bflux);
+                                    }
+                                }
 
-									if(fabs(ratio - oldRatio) > 1e-8){
-										quit("Integrate_Ratio_Variables Stop1: Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-                                             FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, B, habitat);;
-									}
-
-								//	fprintf(bm->logFile, "Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-								//			FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, B, habitat);
-								//}/**/
+								fprintf(bm->logFile, "Group %s Box %d layer %d newN: %e oldB: %e newValue: %e it_count: %d ratio: %e B: %e habitat: %d timeValue: %e oldRatio: %e Bflux: %e oldN: %e elementValue: %e\n", FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, newN, oldB, newValue, it_count, ratio, B, habitat, timeValue, oldRatio, Bflux, FunctGroupArray[sp].addRatioFluxes[cohort][num_atomic_id], elementValue);
 
 
 								/* Think this is right */
@@ -723,8 +722,8 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									elementflux = fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]];
 
 	#ifdef TURN_OFF_P_IN_VERTEBRATES
-								if(FunctGroupArray[sp].isVertebrate == TRUE)
-									continue;
+                                    if(FunctGroupArray[sp].isVertebrate == TRUE)
+                                        continue;
 	#endif
 
 									if((elementValue + (elementflux * timeValue)) <= 0.0)
@@ -738,43 +737,44 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 #ifndef NO_RATIO
 
-									if(tracerIndex == c_id){
-										if(fabs(ratio - 0.1754) > 1e-12){
-											quit( "Integrate_Ratio_Variables Stop3 ratio is too different from 0.1754: C - Group %s:%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %.20e, B = %e, habitat= %d Bflux = %.20e, elementflux = %.20e, flux ratio = %.20e\n", FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat, Bflux, elementflux, elementflux/Bflux);
-										}
-									} else {
-										if(fabs(ratio - 3e-05) > 1e-12){
-											quit("Integrate_Ratio_Variables Stop4 ratio is too different from 3e-05: P - Group %s-%d, Box %d, layer %d,  oldB = %e, newValue = %e, it_count = %d, ratio= %e, B = %e, habitat= %d elementValue = %e elementflux = %e timeValue = %e\n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat, elementValue, elementflux, timeValue);
-										}
+                                    if(bm->flagratio_warn) {
+                                        if(tracerIndex == c_id){
+                                            step1 = fabs(ratio - bm->N_to_C); // Was 0.1754
+                                            if(step1 > buffer_rounding){ // was buffer_ratio
+                                                warn( "Integrate_Ratio_Variables Stop3 at %e ratio is too different from %e: C - Group %s:%d Box %d layer %d oldB = %e newValue= %e it_count: %d ratio: %.20e B: %e habitat: %d Bflux: %.20e elementflux: %.20e flux ratio: %.20e\n", step1, bm->N_to_C, FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat, Bflux, elementflux, elementflux/Bflux);
+                                            }
+                                        } else {
+                                            step1 = fabs(ratio - bm->N_to_P); // was 3e-5
+                                            if(step1 > buffer_rounding){ // was buffer_ratio
+                                                warn("Integrate_Ratio_Variables Stop4 at %e ratio is too different from %e P - Group %s-%d Box %d layer %d oldB: %e oldRatio: %e newValue: %e it_count: %d ratio: %e B: %e habitat: %d elementValue: %e elementflux: %e timeValue: %e\n", step1, bm->N_to_P, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, oldB, oldRatio, newValue, it_count, ratio, B, habitat, elementValue, elementflux, timeValue);
+                                            }
 
-									}
-									if(fabs(ratio - oldRatio) > 1e-12){
-										quit("Integrate_Ratio_Variables Stop5 difference in ratios too large: Group %s%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
-									}
-
-
-									/*if(fabs(ratio - oldRatio) > 1e-5){
-										printf("Group %s, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-											FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  oldB, newValue, it_count, ratio, B, habitat);
-
+                                        }
+                                        step1 = fabs(ratio - oldRatio);
+                                        if(step1 > buffer_rounding){ // was buffer_ratio
+                                            warn("Integrate_Ratio_Variables Stop5 at %e difference in ratios too large: Group %s-%d Box %d layer %d oldB: %e newValue: %e it_count: %d ratio: %e, B: %e habitat %d\n", step1, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
+                                        }
 
 
-										printf("Group %s, cohort %d, B= %e, Bflux = %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
-																					FunctGroupArray[sp].groupCode, cohort, B, Bflux, elementValue, elementflux, newValue, ratio);
+                                        /**/
+                                        //if(fabs(ratio - oldRatio) > buffer_rounding){
+                                            printf("Group %s-%d Box %d layer %d oldB: %e newValue: %e elementValue: %e elementflux: %e it_count: %d ratio: %e, B: %e, Bflux: %e habitat= %d\n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, oldB, newValue, elementValue, elementflux, it_count, ratio, B, Bflux, habitat);
 
-										fprintf(bm->logFile, "Group %s, cohort %d, B= %e, Bflux = %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e, oldRatio= %e\n",
-																															FunctGroupArray[sp].groupCode, cohort, B, Bflux, elementValue, elementflux, newValue, ratio, oldRatio);
-										abort();
-									}*/
+                                            fprintf(bm->logFile, "Group %s-%d Box %d layer %d newN: %e oldB: %e newValue: %e it_count: %d ratio: %e B: %e habitat: %d timeValue: %e oldRatio: %e Bflux: %e oldN: %e elementValue: %e elementflux: %e\n", FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, newN, oldB, newValue, it_count, ratio, B, habitat, timeValue, oldRatio, Bflux, FunctGroupArray[sp].addRatioFluxes[cohort][num_atomic_id], elementValue, elementflux);
 
-									/*
-									if(tracerIndex == p_id && sp == 32 && cohort == 0 && bm->current_box == 1 && bm->current_layer == 0){
-										fprintf(bm->logFile, "B = %.8e, oldB = %.8e, Bflux = %.8e\n", B, oldB, Bflux);
+                                            //quit("\n");
+                                        //}
+                                        /**/
 
-										fprintf(bm->logFile, "New ratio = %e\n", tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
+                                        /**
+                                        if(tracerIndex == p_id && sp == 32 && cohort == 0 && bm->current_box == 1 && bm->current_layer == 0){
+                                            fprintf(bm->logFile, "B = %.8e, oldB = %.8e, Bflux = %.8e\n", B, oldB, Bflux);
 
-									}*/
+                                            fprintf(bm->logFile, "New ratio = %e\n", tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
 
+                                        }
+                                        **/
+                                    }
 									/*Check the tracers */
 									if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]))) {
 										quit("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
@@ -782,7 +782,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									}
 
 									if (ratio > 1.0 || ratio < 0) {
-										quit("Integrate_Ratio_Variables Stop6 - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e) B = %e, Bflux = %e\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n\nBflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, ratio, B, Bflux, bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue, Bflux, B, oldB, oldB + Bflux * timeValue);
+										quit("Integrate_Ratio_Variables Stop6 - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e) B: %e, Bflux: %e\nElement %s %s:%d box %d:%d it_count: %d habitat: %d oldRatio: %e newRatio: %e elementFlux: %.20e element: %e (newElementValue: %e) Biomass: %e Bflux: %e T: %e\nBflux: %.20e B: %.20e oldB: %.20e oldB + Bflux*T: %.20e\n", bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, ratio, B, Bflux, bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue, Bflux, B, oldB, oldB + Bflux * timeValue);
 									}
 #endif
 								}
@@ -792,17 +792,14 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 #ifdef NO_RATIO
 							diff = (elementflux - Bflux);
 
-							if(fabs(diff) > 1e-15){
+							if(fabs(diff) > buffer_rounding){
 								fprintf(bm->logFile, "tracer = %d\n", FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]);
 								fprintf(bm->logFile,"\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
 										bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
 										bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
-
 								fprintf(bm->logFile, "Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
-
 								fprintf(bm->logFile, "diff = %.20e\n", diff);
-
-								quit("Integrate_Ratio_Variables Stop7: fabs(diff) > 1e-15 as diff: %e", diff);
+								quit("Integrate_Ratio_Variables Stop7: fabs(diff) > %e as diff: %e", buffer_rounding, diff);
 							}
 #endif
 

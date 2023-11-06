@@ -297,12 +297,54 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
 	int numicelayer = pBox->ice.currentnz; /* Number of cells in ICE */
+    int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
+    //int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
+    int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
     if (verbose > 1)
 		printf("Doing Box_Bio_Process\n");
     
-    /** Allocate memory to store all of the box layer information */
+    /** Allocate or initialise memory to store all of the box layer information */
 	//printf("Creating boxLayer arrays\n");
+    Util_Init_2D_Long_Double(boxLayerInfo->NutsProd, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_3D_Long_Double(boxLayerInfo->NutsProdGlobal, bm->num_active_habitats, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_2D_Long_Double(boxLayerInfo->NutsLost, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_3D_Long_Double(boxLayerInfo->NutsLostGlobal, bm->num_active_habitats, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_2D_Long_Double(boxLayerInfo->DetritusProd, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_3D_Long_Double(boxLayerInfo->DetritusProdGlobal, bm->num_active_habitats, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_2D_Long_Double(boxLayerInfo->DetritusLost, bm->num_active_habitats, K_num_nutrients, 0.0);
+    Util_Init_3D_Long_Double(boxLayerInfo->DetritusLostGlobal, bm->num_active_habitats, bm->num_active_habitats, K_num_nutrients, 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localWCTracers, (2 * numwcvar + numepivar), 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localWCFlux, (2 * numwcvar + numepivar), 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localSEDTracers, numwcvar, 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localSEDFlux, numwcvar, 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localEPITracers, numwcvar, 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localEPIFlux, numwcvar, 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localICETracers, numwcvar, 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localICEFlux, numwcvar, 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localLANDTracers, numwcvar, 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localLANDFlux, numwcvar, 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localDiagTracers, numdiagvar, 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localDiagFlux, numdiagvar, 0.0);
+
+    Util_Init_1D_Double(boxLayerInfo->localFishTracers, numfstatvar, 0.0);
+    Util_Init_1D_Double(boxLayerInfo->localFishFlux, numfstatvar, 0.0);
+    
+    Util_Init_3D_Double(boxLayerInfo->DebugInfo, totout, bm->num_active_habitats, Diagnostnlevel_id, 0.0);
+    Util_Init_3D_Double(boxLayerInfo->DebugFluxInfo, totfluxout, bm->num_active_habitats, 2, 0.0);
+
+    boxLayerInfo->BB_DL = 0.0;
+    boxLayerInfo->BB_DR = 0.0;
+    boxLayerInfo->PB_DL = 0.0;
+    boxLayerInfo->PB_DR = 0.0;
+
+    boxLayerInfo->DIN = 0.0;
 
 	//	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;

@@ -253,7 +253,7 @@ double Avoid_Contaminants(MSEBoxModel *bm, int groupIndex, int cohort, int box, 
  *
  */
 
-void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****currentden) {
+void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****this_currentden) {
     int ij, k, cIndex, cid, pid, clayer, next_box, nextij;
     double num_possible, new_num_in_box;
     double **diffden, **num_contam, ***localcontam, ***num_contam_moved;
@@ -275,7 +275,7 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
             if (bm->boxes[ij].type != BOUNDARY) {
                 for (k = 0; k < bm->boxes[ij].nz; k++) {
                     // Change in numbers
-                    diffden[ij][k] = currentden[sp][cohort][k][ij] - bm->boxes[ij].tr[k][den];
+                    diffden[ij][k] = this_currentden[sp][cohort][k][ij] - bm->boxes[ij].tr[k][den];
 
                     //fprintf(bm->logFile, "Time: %e box%d-%d %s-%d for %s has diffden: %e\n", bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, diffden[ij][k]);
 
@@ -307,10 +307,10 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
                             num_possible = min(num_contam_moved[ij][k][cIndex], diffden[ij][clayer]);
 
                             // New contam level - average of what is there and what moved in
-                            bm->boxes[ij].tr[clayer][cid] = (bm->boxes[ij].tr[clayer][cid] * bm->boxes[ij].tr[clayer][pid] * currentden[sp][cohort][clayer][ij] + num_possible * localcontam[ij][k][cIndex]) / (num_possible + bm->boxes[ij].tr[clayer][pid] * currentden[sp][cohort][clayer][ij] + small_num);
+                            bm->boxes[ij].tr[clayer][cid] = (bm->boxes[ij].tr[clayer][cid] * bm->boxes[ij].tr[clayer][pid] * this_currentden[sp][cohort][clayer][ij] + num_possible * localcontam[ij][k][cIndex]) / (num_possible + bm->boxes[ij].tr[clayer][pid] * this_currentden[sp][cohort][clayer][ij] + small_num);
 
                             // Adjust local proportion
-                            new_num_in_box = bm->boxes[ij].tr[clayer][pid] * currentden[sp][cohort][clayer][ij] + num_possible;
+                            new_num_in_box = bm->boxes[ij].tr[clayer][pid] * this_currentden[sp][cohort][clayer][ij] + num_possible;
                             bm->boxes[ij].tr[clayer][pid] = new_num_in_box / (bm->boxes[ij].tr[k][den] + small_num);
 
                             //fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after move prop: %e with new_num_in_box %e den: %e\n", bm->dayt, ij, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[clayer][pid], new_num_in_box, bm->boxes[ij].tr[k][den]);
@@ -342,10 +342,10 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
                                     num_possible = min(num_contam_moved[ij][k][cIndex], diffden[next_box][clayer]);
 
                                     // New contam level - average of what is there and what moved in
-                                    bm->boxes[next_box].tr[clayer][cid] = (bm->boxes[next_box].tr[clayer][cid] * bm->boxes[next_box].tr[clayer][pid] * currentden[sp][cohort][clayer][next_box] + num_possible * localcontam[ij][k][cIndex]) / (num_possible + bm->boxes[next_box].tr[clayer][pid] * currentden[sp][cohort][clayer][next_box] + small_num);
+                                    bm->boxes[next_box].tr[clayer][cid] = (bm->boxes[next_box].tr[clayer][cid] * bm->boxes[next_box].tr[clayer][pid] * this_currentden[sp][cohort][clayer][next_box] + num_possible * localcontam[ij][k][cIndex]) / (num_possible + bm->boxes[next_box].tr[clayer][pid] * this_currentden[sp][cohort][clayer][next_box] + small_num);
 
                                     // Adjust local proportion
-                                    new_num_in_box = bm->boxes[next_box].tr[clayer][pid] * currentden[sp][cohort][clayer][next_box] + num_possible;
+                                    new_num_in_box = bm->boxes[next_box].tr[clayer][pid] * this_currentden[sp][cohort][clayer][next_box] + num_possible;
                                     bm->boxes[next_box].tr[clayer][pid] =  new_num_in_box / (bm->boxes[next_box].tr[clayer][den] + small_num);
 
                                     //fprintf(bm->logFile, "Time %e next_box%d-%d %s %d %s has after move prop: %e with  new_num_in_box %e den: %e\n", bm->dayt, next_box, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[next_box].tr[clayer][pid], new_num_in_box, bm->boxes[next_box].tr[clayer][den]);
@@ -1848,7 +1848,7 @@ void Age_Contaminants_Store(MSEBoxModel *bm, int sp, int cohort, int nextcid, do
 
 void Age_Contaminants_Update(MSEBoxModel *bm, int sp, int cohort, double denup, double dennow, double nextden, int ij, int k) {
     int cIndex, cid;
-    double cGroupLevel;
+    //double cGroupLevel;
     
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         cid = FunctGroupArray[sp].contaminantTracers[cohort][cIndex];

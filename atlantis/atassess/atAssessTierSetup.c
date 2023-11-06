@@ -1374,32 +1374,31 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
     bm->RBCestimation.LastMetier = -1;
     bm->RBCestimation.sim = 0; // In theory could loop over but deterministic so won't bother
 
-    printf("Nmetiers %d\n", bm->RBCestimation.Nmetiers);
-    
-	/* Transfer data from Atlantis data structures into RBC data structures */
+    /* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
         if (FunctGroupArray[groupIndex].isAssessed == TRUE) {
             bm->RBCestimation.Lastsp = groupIndex;
         }
-        fprintf(bm->logFile,"Lastsp is %s\n", FunctGroupArray[bm->RBCestimation.Lastsp].groupCode);
-        
         printf("Doing tier assessment setup for %s\n", FunctGroupArray[groupIndex].groupCode);
-        
+        fflush(stdout);
+        fflush(stderr);
+
         Ntriggers = bm->RBCestimation.NumTriggers;
         Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
         nLen = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]);
-        
-        printf("A Nmetiers: %d\n", bm->RBCestimation.Nmetiers);
-        
-        if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
+
+        if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == 0)) { // Not needed as not assessed
+            
+            printf("%s with tier %f assess_flag: %f so no further RBC set up required\n", FunctGroupArray[groupIndex].groupCode, FunctGroupArray[groupIndex].speciesParams[tier_id], FunctGroupArray[groupIndex].speciesParams[assess_flag_id]);
             continue;
+        }
         
         if ( (FunctGroupArray[groupIndex].speciesParams[tier_id] > 0) && (bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] > bm->RBCestimation.OverallMaxAge )) {
             quit("MaxAge (%e) for %s is > RBCestimation.OverallMaxAge (%d), please reset RBCestimation.OverallMaxAge to the same value to MaxAge or numcohorts * ageclass size (as listed in the Groups.csv file) which ever is larger",
                  bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], FunctGroupArray[groupIndex].groupCode, bm->RBCestimation.OverallMaxAge);
         }
-        
+
         for (n = 0; n < nLen; n++) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n] = FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id]
 					+ FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id] * n;
@@ -1407,14 +1406,16 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
             //fprintf(bm->logFile, "n: %d, LoLenBin: %e bin_start: %e bin_size: %e\n", n, bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n], FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id], FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
 		}
         
-        Nfleet = bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id];
-        for (m = 0; m < Nfleet; m++) {
-            mid = bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex];  // metier for this fishery
-            bm->RBCestimation.speciesMetierToRPFleet[groupIndex][mid] = m;
-            strcpy(bm->RBCestimation.metierArray[mid].metierCode, FisheryArray[m].fisheryCode);
-            bm->RBCestimation.metierArray[mid].PGMSYlinks = PGMSYLinksInputs[mid];
+        if (bm->useMultispAssess) {
+            Nfleet = bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id];
+            for (m = 0; m < Nfleet; m++) {
+                mid = bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex];  // metier for this fishery
+                bm->RBCestimation.speciesMetierToRPFleet[groupIndex][mid] = m;
+                strcpy(bm->RBCestimation.metierArray[mid].metierCode, FisheryArray[m].fisheryCode);
+                bm->RBCestimation.metierArray[mid].PGMSYlinks = PGMSYLinksInputs[mid];
+            }
         }
-                
+        
         for (m = 0; m < Nfleet; m++) {
             nf = bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex];
             if (nf > bm->RBCestimation.LastMetier) {
@@ -1434,8 +1435,9 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
             if(!FunctGroupArray[groupIndex].isTAC || (bm->TACamt[groupIndex][nf][now_id] < no_quota)) {
                 totTAC += bm->TACamt[groupIndex][n][now_id];
             }
-			if ((int)(bm->SP_FISHERYprms[groupIndex][n][assess_nf_id]) > tot_nf)
+            if ((int)(bm->SP_FISHERYprms[groupIndex][n][assess_nf_id]) > tot_nf) {
                 tot_nf = (int)bm->SP_FISHERYprms[groupIndex][n][assess_nf_id];
+            }
 		}
         tot_nf++;
         
@@ -1445,12 +1447,12 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstBcurr_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] * bm->RBCestimation.RBCspeciesParam[groupIndex][EstDepletion_id];
         
         if (tot_nf > bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]) {
-            quit("max number of fisheries from assess_nf exceeds defined NumFisheries, please correct in assess.prm\n");
+            quit("max number of fisheries from assess_nf (%d) exceeds defined NumFisheries (%d), please correct in assess.prm\n", tot_nf, bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
         } else {
             bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = tot_nf;
             // To save iteration space
         }
-
+        
         // average growth parameters over sexes
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S95_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - (log(1.0/0.95 - 1.0)/log(3.0)) * (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S25_id]);
 
@@ -1473,7 +1475,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_a_id] = FunctGroupArray[groupIndex].speciesParams[allometic_li_a_id];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_b_id] = FunctGroupArray[groupIndex].speciesParams[allometic_li_b_id];
-
+        
         // do AtLoadArrays() - basically those that don't get dimenional info until after load but needed in setup before post load routines
         AtLoadArrays(bm, groupIndex);
         
@@ -1482,7 +1484,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
         
         // set flag that need to generate historical data
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistDataInit_id] = FALSE;
-
+        
 		// identify the ID of the group that is the last one with a tiered assessment
 		if((!FunctGroupArray[groupIndex].speciesParams[flagFonly_id]) && (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] > 0)
 				 && (groupIndex > bm->RBCestimation.lastTierSp))
@@ -1516,6 +1518,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
                 bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints[nt][nreg] = bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints[nt][Nregions] * regscale;
             }
         }
+        
 	}
     
     if (bm->RBCestimation.Lastsp > 0) {
@@ -1527,8 +1530,12 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
     }
     
     /* Clean up unneeded readin vectors */
-    free1d(TrigPts);
-    i_free1d(PGMSYLinksInputs);
+    if(TrigPts) {
+        free1d(TrigPts);
+    }
+    if(PGMSYLinksInputs) {
+        i_free1d(PGMSYLinksInputs);
+    }
     
 	return 0;
 }
