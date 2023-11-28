@@ -2881,6 +2881,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
     totden_check = Util_Alloc_Init_2D_Double(totdensize, bm->K_num_tot_sp, 0.0);
     totroc = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
     
+    fprintf(llogfp, "totboxden created with dimension bm->K_num_max_cohort: %d bm->K_num_max_genetypes: %d (final dim %d)\n", bm->K_num_max_cohort, bm->K_num_max_genetypes, bm->K_num_max_cohort * bm->K_num_max_genetypes);
+    
 	bm->diagnosticBiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 
     tot_yoy = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0);

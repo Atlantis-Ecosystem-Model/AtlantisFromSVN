@@ -5729,14 +5729,6 @@ void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesna
 		double prm_sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);
 void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, double ftol, int *iter, double *ss, int funkflag);
 
-/* Redus management related prototypes */
-void Redus_Linkage_Start(MSEBoxModel *bm);
-int freeRedus();
-
-/* RAssess related */
-void RRAssess_Linkage_Start(MSEBoxModel *bm);
-void Do_RAssess(MSEBoxModel *bm, int species, int year, FILE *llogfp);
-int freeRRAssess();
 
 /* Economics related prototypes */
 void Quicksort_Dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
@@ -5757,6 +5749,14 @@ FILE * initDynTier4File(MSEBoxModel *bm);
 FILE * initDynTier4CTLFile(MSEBoxModel *bm);
 
 #ifdef RASSESS_LINK_ENABLED
+/* RAssess related */
+void RRAssess_Linkage_Start(MSEBoxModel *bm);
+void Do_RAssess(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+int freeRRAssess();
+
+/* Redus management related prototypes */
+void Redus_Linkage_Start(MSEBoxModel *bm);
+int freeRedus();
 void REDUS_management(MSEBoxModel *bm, FILE *llogfp);
 void RAssessSurvey(MSEBoxModel *bm, FILE *llogfp);
 #endif

@@ -608,12 +608,14 @@ double Effort_Restrict_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, in
 
 	if (!flagmanage) {
 		sp_no_adapt_mgmt = 1;
-	} else if (flagmanage == stock_adapt_mgmt)
+    } else if (flagmanage == stock_adapt_mgmt) {
 		sp_stock_adapt_mgmt = 1;
+    }
 
 	/* Also apply stock based management if using effort based MSY levers */
-	if (bm->FISHERYprms[fishery_id][use_msy_effort_id])
+    if (bm->FISHERYprms[fishery_id][use_msy_effort_id]) {
 		sp_stock_adapt_mgmt = 1;
+    }
 
 	/* No adaptive management - do nothing */
 	if (sp_no_adapt_mgmt) {

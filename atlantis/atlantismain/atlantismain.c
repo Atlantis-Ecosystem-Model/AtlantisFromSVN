@@ -177,6 +177,8 @@ static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 static void checknetCDFFiles(MSEBoxModel *bm);
 
+void Util_Usage();
+
 FILE *logfp;
 FILE *haltfp;
 
@@ -467,8 +469,12 @@ int runNextTimeStep(MSEBoxModel *bm){
 
         /* Perform invertebrate migrations */
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
-		if (verbose > 1)
-			printf("Call ecology\n");
+
+        if (verbose > 1) {
+            printf("Call ecology\n");
+            fflush(stdout);
+            fflush(stderr);
+        }
         
         /* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {

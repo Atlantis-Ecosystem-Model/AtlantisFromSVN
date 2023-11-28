@@ -41,7 +41,7 @@ title      SE Tasmania model with constant forced fishing and base level fishing
 dt         	12 hour     # 12 hour time step
 tstop       3 day     # Stop time after the given period 15000 5000
 toutstart  	0 day       # Output start time
-toutinc    	1 day     # Write output with this periodicity
+toutinc    	0.5 day     # Write output with this periodicity
 toutfinc   	1 day     # Write fisheries output with this periodicity
 tburnday   0 day
 
@@ -85,7 +85,7 @@ flagscaleinit     1  # Flag to indicate whether scaling initial vertebrate densi
 
 # Multiplicative scalr for vertebrate initial densities (as read-in from cdf file) Only values for vertebrates used. Order matches functional group definition file.
 init_scalar       62
-1 1 1 1 1 1 1 1 2 1 1 1 0.1 1 0.5 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+1 1 1 1 1 1 1 1 2 1 1 1 0.1 1 0.5 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 
 
 trackAtomicRatio 0

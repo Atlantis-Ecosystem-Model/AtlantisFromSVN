@@ -708,6 +708,8 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 				for (b = 0; b < bm->nbox; b++) {
 					for (k = 0; k < bm->wcnz; k++) {
 						val[b][k] *= bm->init_scalar[this_sp];
+                        
+                        //fprintf(bm->logFile, "readBMTracerData - box: %d, layer: %d %s (%s) scaled by %e\n", b, k, bm->tinfo[i].name, FunctGroupArray[this_sp].groupCode, bm->init_scalar[this_sp]);
 					}
                     for (k = 0; k < bm->sednz; k++) {
                         val[b][k + bm->wcnz] *= bm->init_scalar[this_sp];
@@ -723,8 +725,10 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			for (k = 0; k < bm->wcnz; k++) {
 				bm->wctr[b][k][i] = (double) val[b][k];
 				if (!(_finite(bm->wctr[b][k][i]))) {
-					quit("readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %e.\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i]);
+					quit("readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %e\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i]);
 				}
+                
+                //fprintf(bm->logFile, "readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %e (val %f)\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i], val[b][k]);
 			}
 		}
 

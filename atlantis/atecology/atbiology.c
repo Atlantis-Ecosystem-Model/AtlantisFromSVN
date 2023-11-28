@@ -240,8 +240,11 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	double midpoint = pBox->inside.y;
     
-    if (verbose > 0)
-		printf("processing box %d\n", pBox->n);
+    if (verbose > 0){
+        printf("processing box %d\n", pBox->n);
+        fflush(stdout);
+        fflush(stderr);
+    }
 
     /* Set current box */
 	bm->current_box = pBox->n;

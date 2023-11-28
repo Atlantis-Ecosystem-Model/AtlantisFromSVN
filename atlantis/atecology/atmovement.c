@@ -754,7 +754,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int maxij = bm->K_num_stocks_per_sp;
 	int overall_checkday = (int) (floor(bm->dayt));
 
-	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig, avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect, o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, stagger_scalar, noise_effect, light_effect, K_salt_const_sp, K_o2_const_sp, numScalar_final, growth_period, den_diff;
+	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, FSMG_grow, migtime, oldden, totdenom = 0, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig, avgsn, avgrn, dynsn, dynrn, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect, o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, stagger_scalar, noise_effect, light_effect, K_salt_const_sp, K_o2_const_sp, numScalar_final, growth_period, den_diff;
     double numScalar, K_temp_const_sp = 0.0;
     // double step1, step2;  OLD WAY OF DOING AGE - DEPRECATE
     double ReturnPeriod;
@@ -1288,10 +1288,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				continue;
 			}
             
-            for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-				/* Initialise totnumber being distributed */
-				totboxden[n] = 0.0;
-			}
+            Util_Init_1D_Double(totboxden, (bm->K_num_max_cohort * bm->K_num_max_genetypes), 0.0);
             
             /* Note that this use of growth rate and clearance parameters is based only
 			 on the default Holling type feeding relation and on surface temperatures. This
@@ -1305,12 +1302,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
             
             age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 			spSpeed = FunctGroupArray[sp].speciesParams[Speed_id];
-			min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
-			max_temp_sp = FunctGroupArray[sp].speciesParams[max_move_temp_id];
 			min_spawntemp_sp = FunctGroupArray[sp].speciesParams[min_spawn_temp_id];
 			max_spawntemp_sp = FunctGroupArray[sp].speciesParams[max_spawn_temp_id];
-			min_salt_sp = FunctGroupArray[sp].speciesParams[min_move_salt_id];
-			max_salt_sp = FunctGroupArray[sp].speciesParams[max_move_salt_id];
 			min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
 			max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
 			min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
@@ -1319,7 +1312,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
             
             if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
                 if(temp_sensitive_sp && bm->newmonth) {
-                    warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
+                    warn("Ecology_Total_Verts_And_Migration: Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
                 }
                 temp_sensitive_sp = 0;
             }
@@ -1350,8 +1343,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
 			if( flagcontract_sp  && (pH_scale > 0.0)) {
 				contract_sp = (int)FunctGroupArray[sp].speciesParams[contract_tol_id];
-				min_temp_sp += contract_sp * pH_scale;
-				max_temp_sp -= contract_sp * pH_scale;
 				min_spawntemp_sp += contract_sp * pH_scale;
 				max_spawntemp_sp -= contract_sp * pH_scale;
 			}
@@ -2825,7 +2816,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
     int qrt, next_qrt, this_HowFar, agec, sp_Migrate_Years;
 	//int sp_debug;
     // do_debug;
-	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double some_ice, midpoint;
 	double ldayt = bm->t / 86400.0;
@@ -2858,6 +2848,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		Parameter_Q10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, WC, llogfp);
 	}
 
+    
 	if (bm->flagday)
 		day_part = 0;
 	else
@@ -2875,10 +2866,16 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 	/* Determine the new distribution for the diel vertical migrating invertebrates */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+        Util_Init_1D_Double(totboxden, (bm->K_num_max_cohort * bm->K_num_max_genetypes), 0.0);
+        
 		sp = fgIndex;
         cells_impacted = 0;
         cells_checked = 0;
         numScalar_final = 1.0;
+        
+        if ((FunctGroupArray[sp].isVertebrate == TRUE) || (FunctGroupArray[sp].isDetritus == TRUE)) {  // As not an invertebrate (biomass pool)
+            continue;
+        }
         
         flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
@@ -2899,7 +2896,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
         
         if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
             if(temp_sensitive_sp && bm->newmonth) {
-                warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[fgIndex].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
+                warn("Ecology_Invert_Migration: Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[fgIndex].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
             }
             temp_sensitive_sp = 0;
         }
@@ -2916,8 +2913,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
         // Put in environmental limitations for non-mobile groups
         if (enviro_depend && flagsp && (FunctGroupArray[fgIndex].sp_geo_move == FALSE)) {
             /* If temperature dependent check to see if temperatures suitable here.
-               If not zero the entry. Simialrly for salinity and oxygen.
-            */
+               If not zero the entry. Similarly for salinity and oxygen. */
             for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
                 pid = FunctGroupArray[fgIndex].totNTracers[cohort];
                 for (ij = 0; ij < bm->nbox; ij++) {
@@ -3013,7 +3009,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
             }
         }
         
-        // Dedicated invertebrate movements
+        /* Dedicated invertebrate movements */
 		if (flagsp && (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) && (FunctGroupArray[fgIndex].isVertebrate == FALSE) && (FunctGroupArray[fgIndex].isMobile == TRUE)) {
             
             spmigrate = MIGRATION[sp].num_in_queue;
@@ -3023,7 +3019,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
             /* Make parameter adjustments due to acidification */
             flagcontract_sp = (int)FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
             pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
-           if( flagcontract_sp  && (pH_scale > 0.0)) {
+            if( flagcontract_sp  && (pH_scale > 0.0)) {
                 contract_sp = FunctGroupArray[sp].speciesParams[contract_tol_id];
                 min_temp_sp += contract_sp * pH_scale;
                 max_temp_sp -= contract_sp * pH_scale;
@@ -3035,7 +3031,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
             /* Get the current season index */
             qrt = FunctGroupArray[sp].moveEntryIndex;
             next_qrt = FunctGroupArray[sp].next_moveEntryIndex;
-
+            
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				pid = FunctGroupArray[fgIndex].totNTracers[cohort];
 				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
@@ -3053,8 +3049,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                 totamt = 0.0;
 
                 for (ij = 0; ij < bm->nbox; ij++) {
+                    amt = 0;
                     if (bm->boxes[ij].type != BOUNDARY && bm->boxes[ij].type != LAND) {
-                        amt = 0;
                         if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
                             for (k = 0; k < bm->boxes[ij].nz; k++) {
                                 amt += bm->boxes[ij].tr[k][pid];
@@ -3065,7 +3061,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                     fprintf(llogfp, "Time: %e, sp %s (%d)in box: %d layer: %d, starts with %e (%.20e)\n",
                                         bm->dayt, FunctGroupArray[sp].groupCode, pid, ij, k, amt, bm->boxes[ij].tr[k][pid]);
                                 }
-                                 */
+                                */
                             }
                         } else {
                             amt += bm->boxes[ij].epi[pid];
@@ -3089,9 +3085,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						fprintf(llogfp, "sp_geo_move = %d\n", sp_geo_move);
 
                 }
-                 */
+                */
+
                 /* Store biomass so can scale movement distributions */
                 totboxden[invert_biosum+cohort] = totamt;
+                
+                
             }
 
             for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
@@ -3202,13 +3201,11 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             */
                                 
                             /* Do environmental checks - FIX - This needs to be tidied up in new code where
-                               distinction between vertebrates and invertebrates reduced (talk to Bec)
-                            */
+                               distinction between vertebrates and invertebrates reduced */
                                 
                             if (enviro_depend) {
                                 /* If temperature dependent check to see if temperatures suitable here.
-                                    If not zero the entry. Simialrly for salinity and oxygen.
-                                    */
+                                    If not zero the entry. Simialrly for salinity and oxygen. */
                                 for (k = 0; k < maxk; k++) {
                                     /* Noise and light pollution avoidance */
                                     if (FunctGroupArray[sp].isLightEffected) {
@@ -3278,6 +3275,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
                                 }
                             }
+                            
                             /*
                             if(sp_debug == 2){
                                 fprintf(llogfp,"%s enviro_depend: %d, flagtempdepend: %d, current_enviro: %e, min_temp_sp: %e, max_temp_sp: %e\n",
@@ -3288,7 +3286,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                     FunctGroupArray[sp].groupCode,  bm->flagO2depend, min_O2_sp);
 
                             }
-                             */
+                            */
                             
                             /* Total up the new proportions just to make sure */
                             totboxden[invert_propsum] += newden[sp][cohort][0][ij];
@@ -3328,7 +3326,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                         fprintf(llogfp, "%s-%d Migration %d Box:%d Biomass out of box = %e (migbiom: %e)\n",
                                             FunctGroupArray[sp].groupCode, cohort, qid, ij, migbiom * totboxden[invert_biosum], migbiom);
                                     }
-                                     */
+                                    */
                                 }
                             }
                         }
@@ -3341,7 +3339,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									bm->dayt, FunctGroupArray[sp].groupCode, stage, qid, MIGRATION[sp].DEN[cohort][qid] * bm->X_CN * mg_2_tonne);
                         }
                     }
-                     */
+                    */
                     
                     /* If something doesn't add up normalise */
                     if (totboxden[invert_propsum] != 1.0) {
@@ -3360,16 +3358,18 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                 /* As benthic invertebrates or water column	invertebrates
                                    with vertical movement still to happen put entire biomass
                                    in bottom-most water layer and set all other layers
-                                   to zero - divide by volume so back in mgN m-3*/
+                                   to zero - divide by volume so back in mgN m-3 */
                                 bm->boxes[ij].tr[0][pid] = totboxden[invert_biosum+cohort] * newden[sp][cohort][0][ij] / (bm->boxes[ij].dz[0] * bm->boxes[ij].area + small_num);
+                                
 								/*
                                 if(sp_debug == 2){
                                     fprintf(llogfp,"%s has totboxden: %e, newden[%d][%d]: %e\n", FunctGroupArray[sp].groupCode, totboxden[invert_biosum], cohort, ij, newden[sp][cohort][0][ij]);
                                 }
 								*/
 
-								for (k = 1; k < bm->boxes[ij].nz; k++)
+                                for (k = 1; k < bm->boxes[ij].nz; k++) {
                                     bm->boxes[ij].tr[k][pid] = 0;
+                                }
                             }
                         }
                     } else {
@@ -3400,7 +3400,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                     fprintf(llogfp, "Time: %e, %s total end biom: %e (%e of orig)\n", bm->dayt, FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
 
                 }
-                 */
+                */
+                
                 /** For animals in the water column do any vertical movement necessary **/
                 if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
                     for (ij = 0; ij < bm->nbox; ij++) {
@@ -3484,6 +3485,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			}
 		}
         
+        
         if(bm->flagenviro_warn & cells_impacted) {
             fprintf(llogfp, "Time: %e %s is environmemtally constrained in %d of %d cells (box*layer*cohort combos)\n", bm->dayt, FunctGroupArray[sp].groupCode, cells_impacted, cells_checked);
         }
@@ -3494,23 +3496,23 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	for(ij=0; ij<bm->nbox; ij++){
 		if(bm->boxes[ij].type != BOUNDARY && bm->boxes[ij].type != LAND){
 			/* Pelagic invertebrates */
-
 			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 				if(FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
+                    
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 						pid = FunctGroupArray[sp].totNTracers[cohort];
 
-						if(FunctGroupArray[sp].habitatType == WC){
+						if(FunctGroupArray[sp].habitatType == WC) {
 							for(k=0; k<bm->boxes[ij].nz; k++){
 								bm->totbiom[sp] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 								bm->targetspbiom[sp][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 							}
-						}else if(FunctGroupArray[sp].habitatType == SED){
+						} else if(FunctGroupArray[sp].habitatType == SED) {
 							for(k=0; k<bm->boxes[ij].sm.nz; k++){
 								bm->totbiom[sp] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 								bm->targetspbiom[sp][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 							}
-						}else{
+						} else {
 							bm->totbiom[sp] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 							bm->targetspbiom[sp][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 						}
@@ -3519,6 +3521,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			}
 		}
 	}
+    
 	return;
 }
 
@@ -3806,7 +3809,7 @@ int Invade_Spread(MSEBoxModel *bm, int sp, FILE *llogfp, int b, int nb, int k, d
     
     if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
+            warn("Invade_Spread: Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
     }
@@ -4190,9 +4193,11 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
  *
  */
 double Check_Conditions(MSEBoxModel *bm, int sp, int n, int ij, int k, double ****newden) {
+    int flagcontract_sp, contract_sp;
     double numScalar = 1.0;
     double numScalar_final = 1.0;
     double some_ice = 0.0;
+    double pH_scale = 0.0;
     //double ice_effect;
     double current_enviro = bm->boxes[ij].tr[k][Temp_i];
     double K_temp_const_sp = FunctGroupArray[sp].speciesParams[K_temp_const_id];
@@ -4209,9 +4214,18 @@ double Check_Conditions(MSEBoxModel *bm, int sp, int n, int ij, int k, double **
     
     if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
+            warn("Check_Conditions: Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
+    }
+
+    /* Make parameter adjustments due to acidification */
+    flagcontract_sp = (int)FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
+    pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
+    if( flagcontract_sp  && (pH_scale > 0.0)) {
+        contract_sp = (int)FunctGroupArray[sp].speciesParams[contract_tol_id];
+        min_temp_sp += contract_sp * pH_scale;
+        max_temp_sp -= contract_sp * pH_scale;
     }
 
     numScalar = Get_Enviro_Move_Scalar(temp_sensitive_sp, current_enviro, K_temp_const_sp, min_temp_sp, max_temp_sp, sp, 1, bm->dayt, bm->logFile);
@@ -4279,7 +4293,7 @@ int Check_Realloc_Conditions(MSEBoxModel *bm, int sp, int n, int ij, int k) {
     
     if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
+            warn("Check_Realloc_Conditions: Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
     }
