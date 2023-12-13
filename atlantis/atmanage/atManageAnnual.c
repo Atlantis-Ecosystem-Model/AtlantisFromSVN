@@ -575,20 +575,23 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 		 FIX - Make this more flexible!
 		 */
 		if (bm->pseudo_assess) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE)
-				Assess_Pseudo_Estimate_Prm(bm, sp, llogfp);
-			else
-				return;
+            if (FunctGroupArray[sp].isVertebrate == TRUE) {
+                Assess_Pseudo_Estimate_Prm(bm, sp, llogfp);
+            } else {
+                return;
+            }
 		}
 
 		/* If only resetting Fs skip ahead now */
-		if (FunctGroupArray[sp].speciesParams[flagFonly_id])
-			return;
+        if (FunctGroupArray[sp].speciesParams[flagFonly_id]) {
+            return;
+        }
 
 		/* If multiyear TAC and not the correct year continue on */
 		FunctGroupArray[sp].speciesParams[tac_resetnow_id] = 0;
-		if(FunctGroupArray[sp].speciesParams[tac_resetcount_id] < FunctGroupArray[sp].speciesParams[tac_resetperiod_id])
-			return;
+        if(FunctGroupArray[sp].speciesParams[tac_resetcount_id] < FunctGroupArray[sp].speciesParams[tac_resetperiod_id]) {
+            return;
+        }
 		FunctGroupArray[sp].speciesParams[tac_resetcount_id] = 0; // Reinitialise the counter if going to reset TAC
 		FunctGroupArray[sp].speciesParams[tac_resetnow_id] = 1;
 
@@ -1039,7 +1042,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
         
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             if (FunctGroupArray[sp].isFished == TRUE) {
-                if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id]) {  // Used to say < 1 but that woudl mean it wasn't in RedusR
+                if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id]) {  // Used to say < 1 but that would mean it wasn't in RedusR
                     continue; // As being done in R instead
                 }
 
@@ -1067,7 +1070,8 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 *******************************************************************************/
 void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     int nf, flagF, nc, k;
-    double FTARG, F_rescale, Fcurr, calcM, calcF, Fstep1, this_mFC, counter;
+    double FTARG, F_rescale, Fcurr, calcF, Fstep1, this_mFC, counter;
+    //double calcM;
     
     int tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
     int er_case = (int) (FunctGroupArray[sp].speciesParams[estError_id]);
@@ -1121,16 +1125,16 @@ void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     
     /** New perfect knowledge way of determining M and F */
     calcF = 0.0;
-    calcM = 0.0;
+    //calcM = 0.0;
     counter = 0.0;
     for (nc = 0; nc < FunctGroupArray[sp].numCohorts; nc++) {
         for (k = 0; k < maxstock; k++) {
-            calcM += (bm->calcTrackedMort[sp][nc][k][finalM1_id] + bm->calcTrackedMort[sp][nc][k][finalM2_id]);
+            //calcM += (bm->calcTrackedMort[sp][nc][k][finalM1_id] + bm->calcTrackedMort[sp][nc][k][finalM2_id]);
             calcF += bm->calcTrackedMort[sp][nc][k][finalF_id];
             counter++;
         }
     }
-    calcM /= counter;
+    //calcM /= counter;
     calcF /= counter;
     Fcurr = calcF;
    

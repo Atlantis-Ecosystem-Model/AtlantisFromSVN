@@ -583,9 +583,11 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
             }
 
+            /*
             if (sp == 9) {
                 fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
             }
+            */
             
             /* Get actual number of recruits arriving and their settlement sites */
             if (larval_queue_extension) {
@@ -660,7 +662,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                             
                             EMBRYO[sp].next_larvae = k;
                             if (EMBRYO[sp].next_larvae > EMBRYO[sp].num_in_spawn_queue)
-                                quit("EMBRYO[%s].next_larvae (%d) set > EMBRYO[].num_in_spawn_queue %d)\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae, EMBRYO[sp].num_in_spawn_queue);
+                                quit("EMBRYO[%s].next_larvae (%d, k %d) set > EMBRYO[].num_in_spawn_queue %d)\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae, k, EMBRYO[sp].num_in_spawn_queue);
                         }
                     }
                 }

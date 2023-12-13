@@ -1283,7 +1283,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	spGRAZEinfo[pelagicBactIndex][0][WC] = eatBactPB;
 	spGRAZEinfo[SedBactIndex][0][SED] = eatBactBB;
-	eatBact = eatBactPB + eatBactBB;
+	eatBact = eatBactPB + eatBactBB + eatIceBact;
 	FunctGroupArray[guildcase].GrazeLive[chrt] += eatBact;
 
 
