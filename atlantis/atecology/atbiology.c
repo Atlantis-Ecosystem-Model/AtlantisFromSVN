@@ -246,6 +246,10 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
         fflush(stderr);
     }
 
+    if(!bm->dtsz_stored) {
+        bm->dtsz_stored = dt;
+    }
+    
     /* Set current box */
 	bm->current_box = pBox->n;
     
