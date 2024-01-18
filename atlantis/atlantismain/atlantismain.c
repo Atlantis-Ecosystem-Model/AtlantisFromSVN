@@ -639,6 +639,7 @@ int main(int argc, char *argv[]) {
 	/* Store model start time */
 	bm.tstart = bm.t;
 	bm.nt = 0;
+    bm.dtsz_stored = bm.dt;
     
 #ifdef RASSESS_LINK_ENABLED
     
