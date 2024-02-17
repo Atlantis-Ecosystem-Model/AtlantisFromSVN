@@ -1897,7 +1897,7 @@ typedef enum {
     SNcost_id,
     RNcost_id,
     RSstarve_id,
-    flagusingRedusR_HCR_id,  // Using R harvest control rules for this species
+    //flagusingRedusR_HCR_id,  // Using R harvest control rules for this species - just assume using Redus for all or none for now
 	tot_prms
 
 } SPECIES_PARAMS;
