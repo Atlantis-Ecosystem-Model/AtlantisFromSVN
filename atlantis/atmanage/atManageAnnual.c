@@ -1007,7 +1007,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
            if (FunctGroupArray[sp].isFished == TRUE) {
            
-               if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id]) {   // Used to say < 1 but that woudl mean it wasn't in RedusR
+               if(bm->usingRedus_R_HCR) {   // Used to say < 1 but that would mean it wasn't in RedusR - also used to be at a species level using FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id] but now assume it is all or nothing across all species in the model
                    continue; // As being done in R instead
                }
 
@@ -1042,7 +1042,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
         
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             if (FunctGroupArray[sp].isFished == TRUE) {
-                if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id]) {  // Used to say < 1 but that would mean it wasn't in RedusR
+                if(bm->usingRedus_R_HCR) {  // Used to say < 1 but that would mean it wasn't in RedusR - also used to be at a species level using FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id] but now assume it is all or nothing across all species in the model
                     continue; // As being done in R instead
                 }
 
