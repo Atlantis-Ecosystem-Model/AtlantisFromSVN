@@ -3522,6 +3522,10 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_tau", "Tau coefficient", "", XML_TYPE_FLOAT, "1");
 
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_sig_uptake_const", "Sigmoid uptake function coefficient", "", XML_TYPE_FLOAT, "1");
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_detritus_contam", "Flag indicating whether allow contaminant uptake from detritus or not", "", XML_TYPE_INTEGER, "1");
+        
     for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isDetritus == FALSE){

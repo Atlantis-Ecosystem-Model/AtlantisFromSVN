@@ -1110,6 +1110,42 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 }
 
+/* Fisheries contaminant management */
+void ContaminantFisheryXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    int cIndex;
+    char varStr[STRLEN*2];
+    char longStr[2*STRLEN];
+
+    xmlNodePtr groupingNode;
+    groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Contaminant_Parameters", "Parameters for contaminant closures", "", "");
+
+    /* not sure this is going to give the correct array length */
+    Util_XML_Create_Node_Next_Line(
+            fp,
+            fileName,
+            groupingNode,
+            "ContamClosed",
+            "Sites closed due to a contaminant spill",
+            "", XML_TYPE_BOOLEANARRAY);
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contam_fisheries_mgmt", "FLag indicating which kind of closure management to use with contaminant spills", "", XML_TYPE_INTEGER, "1");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_fishery_closure_day", "Day closure due to spill begins", "", XML_TYPE_INTEGER, "1");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_fishery_closure_period", "Length of fishery closure due to spill", "", XML_TYPE_INTEGER, "1");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_fishery_closure_option", "Option that defines how the fishery is closed due to a spill", "", XML_TYPE_INTEGER, "1");
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_sig_uptake_const", "Constant in contaminant sigmoid uptake function", "", XML_TYPE_FLOAT, "1");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_detritus_contam", "Flag indicating whether there is uptake from detritus or not", "", XML_TYPE_INTEGER, "1");
+
+    
+    for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
+        sprintf(varStr, "%s_fishery_thresh_level", bm->contaminantStructure[cIndex]->contaminant_name);
+        sprintf(longStr, "Concentration of ontaminant %s where fishery closed", bm->contaminantStructure[cIndex]->contaminant_name);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+    }
+
+}
+
+
 
 void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
@@ -1148,6 +1184,9 @@ void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFile
 	ManagementPerformanceIndicatorsXML(bm, fp, fileName, doc, rootnode);
 	SpatialManagementXML(bm, fp, fileName, doc, rootnode);
 	GearConflictXML(bm, fp, fileName, doc, rootnode);
+    if(bm->track_contaminants) {
+        ContaminantFisheryXML(bm, fp, fileName, doc, rootnode);
+    }
 
 	// Moved TierAssessmentXML creation from here to assessment file part
 
