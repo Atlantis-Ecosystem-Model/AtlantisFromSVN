@@ -110,7 +110,7 @@ void freePhysics(MSEBoxModel *bm) {
     i_free1d(bm->hdone);
 
 
-	free_diffusion1d();
+	free_diffusion1d(1);
 
 	freePhysicsStruct(bm);
 

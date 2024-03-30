@@ -375,6 +375,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
         break;
     case tier8:  // US method
     case tier9:  // Norwegian method
+    case tier13:  // Icealndic escapement method
         RBC = 0.0;
 	default:
 		printf("No such tier (%d)\n", tier);
@@ -3532,6 +3533,7 @@ void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
         case tier7: //  ---------------- tier 7 --------------------
         case tier8: //  ---------------- tier 8 --------------------
         case tier9: //  ---------------- tier 9 --------------------
+        case tier13: //  ---------------- tier 13 Iceland escapement --------------------
             // Nothing to do for these cases as yet
             break;
         case sp_rollover:

@@ -211,7 +211,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char key[BMSLEN*2];
 
 	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, indx, qidi;
-    int qid, recdate, spmigrate, pid;
+    int qid, recdate, spmigrate;
+    //int pid;
     double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize, relSN, relRN, relDEN;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
@@ -404,8 +405,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						}
                         
                         /* Migration check */
-						pid = FunctGroupArray[sp].cohort_stage[n];
-                        
+						//pid = FunctGroupArray[sp].cohort_stage[n];
                         //printf("Last step Check_Gape W-%d-%d-b %s pid: %d\n", sp, n, FunctGroupArray[sp].groupCode, pid);
                         
                         for (qid = MIGRATION[sp].num_in_queue_done; qid < MIGRATION[sp].num_in_queue; qid++) {                            

@@ -34,7 +34,8 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
 typedef enum{
 	linear_contaminant_uptake_id = 1,
 	sigmoidal_uptake_id,
-	piecewise_linear_id
+	piecewise_linear_id,
+    invitro_sigmoid_id
 
 } CONTAMINANT_UPTAKE_OPTION;
 
@@ -42,3 +43,4 @@ typedef enum {
 	ongoingC_id,
 	finalC_id
 } CONTAMINANT_MORT_OPTION;
+

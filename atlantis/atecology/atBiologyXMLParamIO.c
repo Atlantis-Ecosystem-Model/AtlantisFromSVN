@@ -3685,6 +3685,9 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
     
     bm->contam_tau = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "contam_tau");
     
+    bm->contam_sig_uptake_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "contam_sig_uptake_const");
+    bm->flag_detritus_contam = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_detritus_contam");
+    
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
         double *values = 0;
         
@@ -3777,6 +3780,9 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 
         sprintf(varStr, "%s_dissolv_coefft", bm->contaminantStructure[cIndex]->contaminant_name);
         bm->contaminantStructure[cIndex]->dissolv_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, varStr);
+        
+        sprintf(varStr, "%s_fishery_thresh_level", bm->contaminantStructure[cIndex]->contaminant_name);
+        bm->contaminantStructure[cIndex]->fishery_thresh_level = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
         
         if (bm->num_contaminants > 1) {
             sprintf(varStr, "%s_contam_interaction", bm->contaminantStructure[cIndex]->contaminant_name);
@@ -4221,7 +4227,8 @@ void Zero_Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
 /* Create the migration arrays */
 void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
     int sp, cohort;
-    int maxnum, num_migs, use_nyears;
+    int maxnum, num_migs;
+    //int use_nyears;  // Was used previously but not anymore excpet for reporting
     int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
     
     bm->K_max_num_migration = 0;
@@ -4239,10 +4246,10 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
         cohort = FunctGroupArray[sp].numCohortsXnumGenes;
         maxnum = (FunctGroupArray[sp].numStages * nyears * FunctGroupArray[sp].num_migrate) + 1;  // Extra one to allow for species where returns in first year are due to migrations before the model began
         num_migs = FunctGroupArray[sp].num_migrate + 1;
-        use_nyears = 1;
+        //use_nyears = 1;
         if(FunctGroupArray[sp].multiyr_mig) {
             maxnum = (nyears * FunctGroupArray[sp].multiyr_mig * FunctGroupArray[sp].numStages * (FunctGroupArray[sp].num_migrate + 1));  // Extra one to allow for species where returns in first year are due to migrations before the model began
-            use_nyears = nyears;
+            //use_nyears = nyears;
             FunctGroupArray[sp].MaxNumMig = maxnum;
             
             //warn("maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, FunctGroupArray[sp].multiyr_mig, FunctGroupArray[sp].num_migrate);

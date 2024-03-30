@@ -909,7 +909,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 }
 
-/* Create the Seasonal Fishery xml ndoes */
+/* Read the Seasonal Fishery xml nodes */
 void readSeaonalFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	int i;
@@ -933,7 +933,7 @@ void readSeaonalFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode)
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, seasonclose_id);
 }
 
-/* Create the Seasonal Fishery xml ndoes */
+/* Read the ryke based Fishery xml nodes */
 void readRuleBasedFisheryManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
@@ -1117,6 +1117,43 @@ void readSpatialManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 }
 
+/* Read the contaminant Fishery xml ndoes */
+void readContaminantFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
+    int i, cIndex;
+    xmlNodePtr groupingNode;
+    char varStr[STRLEN*2];
+    double *values = 0;
+    char errorString[STRLEN];
+    sprintf(errorString, "%s/Fishery_Contaminant_Parameters", (char *)rootnode->name);
+    
+    groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Contaminant_Parameters");
+    if (groupingNode == NULL)
+        quit("readContaminantFisheryXML: %s attribute group not found in input file %s.\n", errorString, fileName);
+    
+    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, groupingNode, integer_check, "ContamClosed", (double **) &values, bm->nbox) == FALSE){
+        quit("Error: Unable to find parameter '%s/ContamClosed' in input file %s\n",  errorString, fileName);
+    }
+    for (i = 0; i < bm->nbox; i++) {
+        bm->ContamClosed[i] = (int)(values[i]);
+    }
+    free(values);
+
+    bm->flag_contam_fisheries_mgmt = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contam_fisheries_mgmt");
+    bm->contam_fishery_closure_day = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "contam_fishery_closure_day");
+    bm->contam_fishery_closure_period = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "contam_fishery_closure_period");
+    bm->contam_fishery_closure_option = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "contam_fishery_closure_option");
+
+    bm->contam_sig_uptake_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "contam_sig_uptake_const");
+    bm->flag_detritus_contam = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_detritus_contam");
+                         
+    for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
+        sprintf(varStr, "%s_fishery_thresh_level", bm->contaminantStructure[cIndex]->contaminant_name);
+        bm->contaminantStructure[cIndex]->fishery_thresh_level = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, varStr);
+    }
+                         
+}
+
+
 /**
  *	This routine reads all parameters of the management models
  *
@@ -1146,6 +1183,9 @@ int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename) {
 	readManagementPerformanceIndicatorsXML(bm, filename, inputDoc->children);
 	readSpatialManagementXML(bm, filename, inputDoc->children);
 	readGearConflictXML(bm, filename, inputDoc->children);
+    if(bm->track_contaminants){
+        readContaminantFisheryXML(bm, filename, inputDoc->children);
+    }
     
 	// Used to do tiered read-in here but moved to the assessment library
 

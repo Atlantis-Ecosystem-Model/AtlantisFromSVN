@@ -779,6 +779,7 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			break;
         case tier8:
         case tier9:
+        case tier13:
             RBC = 0.0;
             quit("Need to add code for this tier in AMS_Tiered_Assessment()\n");
             break;
@@ -1088,40 +1089,40 @@ void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     double Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
     double FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
     double FrefH = FunctGroupArray[sp].speciesParams[FrefH_id];
-
+    
     fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
-
+    
     /* Find Fcurr *
      update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
      // Start with mortality estimates
-    
-    // This is the old method - not used anymore //
      
-    // TODO: This should be F from calcTrackedMort
-    if (update_date > 182) {
-        // If restarted records within last 6 months use previous year's records as more complete
-        start_N = bm->calcNstart[sp][hist_id];
-        catch_N = bm->calcFnum[sp][hist_id];
-        mort_scale = 1.0;
-    } else {
-        // If restart records early each year then current records should be sufficent
-        start_N = bm->calcNstart[sp][expect_id];
-        catch_N = bm->calcFnum[sp][expect_id];
-        mort_scale = 365.0 / (365.0 - update_date);
-    }
+     // This is the old method - not used anymore //
+     
+     // TODO: This should be F from calcTrackedMort
+     if (update_date > 182) {
+     // If restarted records within last 6 months use previous year's records as more complete
+     start_N = bm->calcNstart[sp][hist_id];
+     catch_N = bm->calcFnum[sp][hist_id];
+     mort_scale = 1.0;
+     } else {
+     // If restart records early each year then current records should be sufficent
+     start_N = bm->calcNstart[sp][expect_id];
+     catch_N = bm->calcFnum[sp][expect_id];
+     mort_scale = 365.0 / (365.0 - update_date);
+     }
      
      // Sanity checks
-    if (start_N < 0)
-        start_N = 1;
-    if (catch_N < 0)
-        catch_N = 0;
-    
-    Fcurr = catch_N / (start_N + small_num);            // TODO: We may need to make this a direct read of mFC * mFC_scale rather than "estimate" F
+     if (start_N < 0)
+     start_N = 1;
+     if (catch_N < 0)
+     catch_N = 0;
+     
+     Fcurr = catch_N / (start_N + small_num);            // TODO: We may need to make this a direct read of mFC * mFC_scale rather than "estimate" F
      
      // Adjust for any partial year of data effects
-    Fcurr *= mort_scale;
-    
-    */
+     Fcurr *= mort_scale;
+     
+     */
     
     /** New perfect knowledge way of determining M and F */
     calcF = 0.0;
@@ -1137,59 +1138,101 @@ void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     //calcM /= counter;
     calcF /= counter;
     Fcurr = calcF;
-   
+    
     fprintf(llogfp, "Time: %e %s has Fcurr %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr);
-
-    if (tier < tier8) {  // So not US (tier8) or Norway (tier 9)
-        /* Tier 1 - Best quantitative assessment available */
-        if (Bcurr >= BrefA) {
-            /* Greater than BrefA (e.g. B48) so use F48 */
-            FTARG = FrefA;
-            //FTARG = Fcurr;
-        } else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
-            /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
-            FTARG = FrefA;
-        } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
-            /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
-            FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
-        } else {
-            /* Less than Blim so set F = 0 */
-            FTARG = 0;
-        }
-    } else {
-        /* Tier 8 version of the broken stick - how its applied in the US and Norway */
-        if (Bcurr >= BrefA) {
-            /* Greater than BrefA (e.g. B48) so fish at a higher rate */
-            FTARG = FrefH;
-        } else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
-            /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
-            FTARG = FrefA;
-        } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
-            /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
-            FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
-        } else {
-            /* Less than Blim so set F = 0 */
-            FTARG = 0;
-        }
-
+    
+    switch (tier) {
+        case tier0: // Intentional flow throgh for all these cases
+        case tier1:
+        case tier2:
+        case tier3:
+        case tier4:
+        case tier5:
+        case tier6:
+        case tier7:
+        case dyntier4:
+        case dyntier1B0:
+        case sp_rollover: // So not US (tier8) or Norway (tier 9) or Iceland (tier13)
+            if (Bcurr >= BrefA) {
+                /* Greater than BrefA (e.g. B48) so use F48 */
+                FTARG = FrefA;
+                //FTARG = Fcurr;
+            } else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
+                /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+                FTARG = FrefA;
+            } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
+                /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+                FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+            } else {
+                /* Less than Blim so set F = 0 */
+                FTARG = 0;
+            }
+            break;
+        case tier8: // Tier 8 version of the broken stick - how its applied in the US and Norway
+        case tier9:
+            if (Bcurr >= BrefA) {
+                /* Greater than BrefA (e.g. B48) so fish at a higher rate */
+                FTARG = FrefH;
+            } else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
+                /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+                FTARG = FrefA;
+            } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
+                /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+                FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+            } else {
+                /* Less than Blim so set F = 0 */
+                FTARG = 0;
+            }
+            break;
+        case tier13: // Icelandic escapement approach
+            if (Bcurr > Blim) {
+                /* Bigger than Blim so set F rate */
+                FTARG = 1 - (Blim / BrefB);
+            } else {
+                /* Less than Blim so set F = 0 */
+                FTARG = 0;
+            }
+            break;
+        default:
+            quit("Per_Sp_Frescale: We do not have any code for tier %d\n", tier);
+            break;
     }
 
     /* Rescale all F accordingly */
     if(!Fcurr && FTARG) {
         F_rescale = FunctGroupArray[sp].speciesParams[F_restart_id];
-    } else if (tier != tier8) {
-        Fstep1 = Fcurr / (FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0);  // As Fcurr is annual but mFC is daily
-        if (tier != tier9) {
-            F_rescale = Fstep1 * (FTARG / (Fcurr + small_num));  // Re-scale existing F
-        } else {
-            F_rescale = Fstep1 * (FTARG / (FrefA + small_num));  // Norwegian way of doing it - to avoid overcatch during spin-up phase
-        }
     } else {
-        /* In tier 8 version rescaling vs FrefA - although applied vs mFC
-         so just in case the user has not entered FrefA for mFC do a two step rescaling here */
-        this_mFC = FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0;  // As FrefA is annual but mFC is daily
-        Fstep1 = FrefA / this_mFC;
-        F_rescale = Fstep1 * (FTARG / (FrefA + small_num));  // Re-scale the F
+        switch (tier) {
+            case tier0:     // Intentional flow throgh for all these cases
+            case tier1:
+            case tier2:
+            case tier3:
+            case tier4:
+            case tier5:
+            case tier6:
+            case tier7:
+            case dyntier4:
+            case dyntier1B0:
+            case sp_rollover:
+            case tier13:
+                Fstep1 = Fcurr / (FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0);  // As Fcurr is annual but mFC is daily
+                F_rescale = Fstep1 * (FTARG / (Fcurr + small_num));  // Re-scale existing F
+                break;
+            case tier9: // Norwegian way of doing it - to avoid overcatch during spin-up phase
+                Fstep1 = Fcurr / (FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0);  // As Fcurr is annual but mFC is daily
+                F_rescale = Fstep1 * (FTARG / (FrefA + small_num));
+                break;
+            case tier8:
+                /* In tier 8 version rescaling vs FrefA - although applied vs mFC
+                 so just in case the user has not entered FrefA for mFC do a two step rescaling here */
+                this_mFC = FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0;  // As FrefA is annual but mFC is daily
+                Fstep1 = FrefA / this_mFC;
+                F_rescale = Fstep1 * (FTARG / (FrefA + small_num));  // Re-scale the F
+                break;
+            default:
+                quit("Per_Sp_Frescale: We do not have any code for tier %d\n", tier);
+                break;
+        }
     }
     
     if (bm->checkstart) {

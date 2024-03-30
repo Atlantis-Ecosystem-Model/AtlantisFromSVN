@@ -2149,7 +2149,8 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 	int sp, flag_sp, update_date, caseid, pred;
 	int totnum = bm->K_num_tot_sp;
-	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0, scale_denom, total = 0.0;
+    double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0, scale_denom;
+    // double total = 0.0;
 	double totalPredMort = 0;
 
 	if (verbose > 1)
@@ -2219,7 +2220,7 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 				flag_sp = (int) (FunctGroupArray[pred].speciesParams[flag_id]);
 				if (flag_sp) {// && FunctGroupArray[pred].isPredator == TRUE) {
 					natDead_N = bm->calcMnumPerPred[sp][pred][caseid];
-					total += natDead_N;
+					//total += natDead_N;
 					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid, " %e", Mest);
 					totalPredMort = totalPredMort + Mest;
@@ -3049,7 +3050,8 @@ static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm) {
  *
  */
 static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm) {
-    int sp, cohort, this_cohort, i, k;
+    int sp, cohort, i, k;
+    //int this_cohort;;
     
     if (verbose > 1)
         fprintf(stderr, "Write total age structured biomass information\n");
@@ -3061,12 +3063,12 @@ static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm) {
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
             for (i = 0; i < FunctGroupArray[sp].numStocks; i++) {
-                this_cohort = 0;
+                //this_cohort = 0;
                 for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
                     for (k = 0; k < FunctGroupArray[sp].ageClassSize; k++) {
                         fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne * bm->tempPopRatio[i][sp][cohort][k]);
                     }
-                    this_cohort++;
+                    //this_cohort++;
                 }
             }
         }

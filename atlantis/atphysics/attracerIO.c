@@ -770,9 +770,11 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	long count[3];
 	int n = 0;
 
-    //int pid = FunctGroupArray[8].contamPropTracers[3][0];
-    //fprintf(bm->logFile, "Time: %e at start of writeBMTracerData for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
-
+    /*
+    int pid = FunctGroupArray[8].contamPropTracers[3][0];
+    fprintf(bm->logFile, "Time: %e at start of writeBMTracerData for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+     */
+     
 	if (verbose > 0)
 		fprintf(stderr, "Entering writeBMTracerData\n");
 

@@ -151,6 +151,7 @@ typedef struct {
     GROUP_TYPES groupType;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
     double Tcorr;	/** Temperature correction value for this functional group */
+    double TcorrEff; /**< Temperature efficiency correction */
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
     double Ccorr; 	/** General contaminantion correction value for this functional group */

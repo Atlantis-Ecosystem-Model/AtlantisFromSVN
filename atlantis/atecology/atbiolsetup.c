@@ -494,7 +494,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
     if(bm->flag_migration_on == TRUE){
         //csv file step
         if (strcmp(bm->migrationIfname, "") == 0) {
-            Util_Usage();
+            Util_Usage(1);
         }
         
         Create_Migration_Arrays(bm, llogfp);
@@ -1501,7 +1501,8 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  *	TODO: Check if this can be called from within Ecology_init.
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
-    int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid, leave_day, ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
+    int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid, leave_day, ns, sn, rn, den, give_warn, alert_msg, fished_chrt, pid;
+    //int stage;
     //int num_mig;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
@@ -1588,7 +1589,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					anycounted = 0;
-					stage = FunctGroupArray[sp].cohort_stage[n];
+					//stage = FunctGroupArray[sp].cohort_stage[n];
 
 					sn = FunctGroupArray[sp].structNTracers[n];
 					rn = FunctGroupArray[sp].resNTracers[n];
@@ -1845,7 +1846,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
-				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
+				//stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
 					bm->totbiom[fgIndex] += MIGRATION[fgIndex].survival[qid] * MIGRATION[fgIndex].DEN[cohort][qid];
 					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].survival[qid] * MIGRATION[fgIndex].DEN[cohort][qid];

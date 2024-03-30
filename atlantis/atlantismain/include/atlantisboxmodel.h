@@ -623,6 +623,11 @@ typedef enum {
 #define O2_IGBEM_id 2
 #define O2_quad_id 3
 
+/* Temperature dependence ids */
+#define base_q10_id 0
+#define humped_griffith_q10_id 1
+#define Heinichen_q10_id 2
+
 /* Functional response ids */
 #define eat_parslow_holling2 0
 #define eat_parslow_holling1 1
@@ -1284,6 +1289,7 @@ typedef enum {
 #define dyntier4 10
 #define dyntier1B0 11
 #define sp_rollover 12
+#define tier13 13
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -1325,6 +1331,11 @@ typedef enum {
 #define IndicatorSpPGMSY 2  // PGMSY must be the first two due to way sets PGMSY_on in atassessParamIO.c
 #define IndicatorSp 3
 #define MultiSpProd 4
+
+/* Contaminant fisheries management options */
+#define no_closures 0
+#define set_closures 1
+#define conc_based 2
 
 /******* Economic parameter id numbers ********/
 /* Subfleet types */
@@ -3878,6 +3889,8 @@ typedef struct {
     double amount_decayed;
     double dissolv_coefft;
     
+    double fishery_thresh_level;   /** Threshold level of contaminant for fishery closure */
+    
     double **sp_amount_decayed;
     
     //double *lost;
@@ -4608,7 +4621,7 @@ typedef struct {
 	int flagmodeltemp; /**< Flag indicating which seasonal temperature variation
 	 formulation to use */
 	int flagq10; /**< Flag indicating whether q10 considerations on */
-	double Tcorr;
+	double Tcorr; /**< Temperature correction */
 	double current_corr;
 
 	int flaghemisphere; /**< Flag indicating hemisphere model is in (so get
@@ -4732,7 +4745,15 @@ typedef struct {
     int flag_contamGrowthModel;
     int flag_contamMove;
     int flag_contamMinTemp;
+    int flag_detritus_contam;
+    int contam_fishery_closure_day;
+    int contam_fishery_closure_period;
+    int contam_fishery_closure_option;
+    int flag_contam_fisheries_mgmt;
+
+    double *ContamClosed;
     
+    double contam_sig_uptake_const;
     double contam_tau;
 	ContaminantStructure **contaminantStructure;
 
@@ -5133,6 +5154,8 @@ typedef struct {
 	int bulkTAC;			  /* Whether multi-year TACs are one total for the entire period or if
 								 it is annual quota to track just not doing an assessment for x years */
 	int OldCatchReset;		  /* Whether need to reset the OldCatchSum and TotOldCumCatch arrays */
+    
+    int EffortModelsActive; /* Flag to indicate an effort model is in use */
 
 	/* Parameters for tiered assessments - for catch-cost-risk analyses */
 	RBCstructure RBCestimation;
@@ -5551,6 +5574,7 @@ typedef struct {
 	int Bio; /* flag indicating whether flag_id sensitive, 1=yes, 0=no */
     int Contam; /* flag indication whether a contaminant tracer or not */
 } Namelist;
+
 
 /*********************************************************************
  Global variables

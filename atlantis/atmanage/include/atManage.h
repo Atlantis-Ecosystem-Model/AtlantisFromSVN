@@ -106,6 +106,7 @@ extern int flagcount;
 
 extern double k_avgcount, k_varcount;
 
+extern BoxLayerValues *boxLayerInfo;
 
 /**************************************************************************
  Needed for close kin - leave in atCLoseKin.c for now, may move here later  */

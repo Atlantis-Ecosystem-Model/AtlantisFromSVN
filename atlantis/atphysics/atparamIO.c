@@ -349,6 +349,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 		for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 			bm->contaminantStructure[cIndex] = (ContaminantStructure *)malloc(sizeof(ContaminantStructure ));
 		}
+        bm->ContamClosed = (double *) alloc1d(bm->nbox);
         
         printf("String about to read contaminant_names\n");
         

@@ -9,7 +9,7 @@
 
  Purpose:        Main routine for atlantis mse box model
 
- Arguments:      See Util_Usage() routine below for explanation
+ Arguments:      See Util_Usage(1) routine below for explanation
  of command line arguments
 
  Returns:        int - 0 if successful
@@ -177,7 +177,7 @@ static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 static void checknetCDFFiles(MSEBoxModel *bm);
 
-void Util_Usage();
+void Util_Usage(int dummy);
 
 FILE *logfp;
 FILE *haltfp;
@@ -796,7 +796,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		if(argc == 2){
 			quit("Atlantis version %s\n", ATLANTIS_REVISION);
 		}
-		Util_Usage();
+		Util_Usage(1);
 
 	}
 
@@ -819,46 +819,46 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			switch ((*argv)[1]) {
 			case 'i': // Input name
 				if (argc < 3)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->ncIfname, *++argv, BMSLEN);
 				bm->ncIfdump = atoi(*++argv);
 				argc -= 2;
 				break;
 			case 'o': // Output name
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->ncOfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'r': // Run parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->runprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'f': // Forcing parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->forceIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'p': // Physics parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->physprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_physics = 1;
 				break;
 			case 'b': // Biology parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->bioprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
 				break;
 			case 'h': // Harvest parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->fishprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
@@ -866,60 +866,60 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				break;
 			case 'a': // Assessment parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->assessprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_assess = 1;
 				break;
 			case 'e': // Economics parameter file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->econprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_economics = 1;
 				break;
 			case 'c':
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->cabspot, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 's': // Species config csv file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->functionGroupIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 
 			case 'q': // Fisheries config csv file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				strncpy(bm->fisheryIfname, *++argv, BMSLEN);
 				argc--;
 				break;
             case 'm':
                 if (argc < 2)
-                    Util_Usage();
+                    Util_Usage(1);
                 strncpy(bm->migrationIfname, *++argv, BMSLEN);
                 argc--;
                 do_migration = 1;
                 break;
             case 'w':
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				do_CLAMLinkage = 1;
 				strncpy(bm->CLAMLinkageprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'l':  // Broker config file
 				if (argc < 2)
-					Util_Usage();
+					Util_Usage(1);
 				do_BrokerLinkage = 1;
 				strncpy(bm->brokerLinkageprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'd': /* Destination folder */
-				if( argc < 2 ) Util_Usage();
+				if( argc < 2 ) Util_Usage(1);
 				strncpy(bm->destFolder, *++argv,BMSLEN);
 				trim(bm->destFolder);
 				strcat(bm->destFolder, FOLDER_SEP);
@@ -931,7 +931,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				argc--;
 				break;
 			case 't': /* Input Path folder */
-				if( argc < 2 ) Util_Usage();
+				if( argc < 2 ) Util_Usage(1);
 				strncpy(bm->inputFolder, *++argv,BMSLEN);
 				trim(bm->inputFolder);
 				strcat(bm->inputFolder, FOLDER_SEP);
@@ -939,23 +939,23 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				argc--;
 				break;
 			default:
-				Util_Usage();
+				Util_Usage(1);
 				break;
 			}
 		} else {
-			Util_Usage();
+			Util_Usage(1);
 		}
 	}
 
 	if (strcmp(bm->functionGroupIfname, "") == 0) {
-		Util_Usage();
+		Util_Usage(1);
 	}
 
 	if (strlen(bm->forceIfname) == 0) {
-		Util_Usage();
+		Util_Usage(1);
 	}
 	if (strlen(bm->ncOfname) == 0) {
-		Util_Usage();
+		Util_Usage(1);
 	}
 
 	/* Get core part of output netcdf filenames */
@@ -1000,7 +1000,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Check that all required arguments were present */
 	if (!bm->ncIfname[0] || !bm->ncOfname[0] || !bm->runprmIfname[0] || !bm->forceIfname || !bm->fishprmIfname || !bm->assessprmIfname || !bm->econprmIfname
 			|| !bm->ncODetFishfname[0] || !bm->ncOFishfname[0] || !bm->ncOSumfname[0] || !bm->ncOPCfname[0] || bm->ncIfdump < 0)
-		Util_Usage();
+		Util_Usage(1);
 
 	/* Write arguments to parameter string */
 	sprintf(bm->params, "%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s", progname, bm->ncIfname, bm->ncIfdump, bm->ncOfname, bm->ncOSumfname,
@@ -2541,7 +2541,7 @@ void modelshutdown(MSEBoxModel *bm) {
  but without that part of the model (biology or physics)
  */
 
-void Util_Usage() {
+void Util_Usage(int dummy) {
 
 	printf("\nAtlantis SVN Updated to Version %s\n", ATLANTIS_REVISION);
 	printf("Atlantis SVN Path %s\n", ATLANTIS_WCPATH);

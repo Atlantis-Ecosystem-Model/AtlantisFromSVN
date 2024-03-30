@@ -140,6 +140,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Build_Fishery_Species_Linkage(bm, llogfp);
 	Build_Fishery_Tracers(bm);
 
+    bm->EffortModelsActive = 0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if(FunctGroupArray[sp].groupType == MAMMAL){
@@ -155,6 +156,10 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 		}
+        
+        if((bm->FISHERYprms[nf][flageffortmodel_id] > 0) || (bm->FISHERYprms[nf][EffortLevel_id] > 0)) {
+            bm->EffortModelsActive = 1;
+        }
 	}
 
 }

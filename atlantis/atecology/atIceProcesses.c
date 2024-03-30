@@ -219,20 +219,19 @@ void Box_Ice_Light_Level(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 
 		k_a = ka_star * phytoBiomass;// / ice->dz[i];
 
-//		if(i == 0){
-//			lighttop = lightbot;	/* Surface ice layer */
-//		}else{
-//			lighttop = light_surf * (1.0 - albedo_ice * ice_cover) * exp(k_a * icedepth); // Irradiance at the top of the ice layer
-//
-//		}
+/*
+		if(i == 0){
+			lighttop = lightbot;	// Surface ice layer
+		} else {
+			lighttop = light_surf * (1.0 - albedo_ice * ice_cover) * exp(k_a * icedepth); // Irradiance at the top of the ice layer
+		}
 
 		icedepth += ice->dz[i];
 
-
-//		if(i <  (ice->currentnz - 1)){
-//			lighttop = light_surf * (1.0 - albedo_ice * ice_cover) * exp(- k_a * icedepth); // Irradiance at the top of the ice layer
-//		}
-
+		if(i <  (ice->currentnz - 1)){
+			lighttop = light_surf * (1.0 - albedo_ice * ice_cover) * exp(- k_a * icedepth); // Irradiance at the top of the ice layer
+		}
+*/
 
 		step1 = -1.0 * (k_bs * snow_cover + k_bi * ice_cover);
 		step2 = -1.0 * (k_rs * snow_cover + k_ri * ice_cover);

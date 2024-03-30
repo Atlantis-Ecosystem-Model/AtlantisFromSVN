@@ -106,32 +106,36 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		printf("Determine total effort\n");
 
     /* Store any CPUE information - do this before shift Effort values around */
-    if(bm->flagStoreShotCPUE)
+    if(bm->flagStoreShotCPUE) {
         GenerateCPUE(bm, llogfp);
-    if(bm->flagStoreCPUE)
+    }
+    if(bm->flagStoreCPUE) {
         Write_CPUE(bm, llogfp);
+    }
     
     /* Initialise local arrays */
-	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
-		for (ij = 0; ij < ncells; ij++) {
-			bm->CumEffort[nf][ij] += bm->Effort[ij][nf];
-			bm->OldEffort[ij][nf] = bm->Effort[ij][nf];
-			bm->totOldEffort[nf] += bm->OldEffort[ij][nf];
-			bm->Effort[ij][nf] = 0.0;
-			bm->TempCPUE[ij][nf] = 0.0;
-
-            /*
-			if (do_debug && (nf == bm->which_fleet)) {
-				fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij,
-						bm->Effort[ij][nf], bm->OldEffort[ij][nf], bm->totOldEffort[nf]);
-			}
-            */
-
-		}
-		scale_effort[nf] = 0;
-		bm->totCPUE[nf] = 0;
-	}
+    if(bm->EffortModelsActive) {
+        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+            Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
+            for (ij = 0; ij < ncells; ij++) {
+                bm->CumEffort[nf][ij] += bm->Effort[ij][nf];
+                bm->OldEffort[ij][nf] = bm->Effort[ij][nf];
+                bm->totOldEffort[nf] += bm->OldEffort[ij][nf];
+                bm->Effort[ij][nf] = 0.0;
+                bm->TempCPUE[ij][nf] = 0.0;
+                
+                /*
+                 if (do_debug && (nf == bm->which_fleet)) {
+                 fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij,
+                 bm->Effort[ij][nf], bm->OldEffort[ij][nf], bm->totOldEffort[nf]);
+                 }
+                 */
+                
+            }
+            scale_effort[nf] = 0;
+            bm->totCPUE[nf] = 0;
+        }
+    }
     
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isTAC) {
@@ -149,8 +153,9 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Initialise regional catch contributions */
 			totcatch = 0.0;
-			for (nstock = 0; nstock < FunctGroupArray[sp].numStocks; nstock++)
-				bm->RegionalData[sp][nstock][reg_catch_id] = 0;
+            for (nstock = 0; nstock < FunctGroupArray[sp].numStocks; nstock++) {
+                bm->RegionalData[sp][nstock][reg_catch_id] = 0;
+            }
 
 			/* Get regional catch info */
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -212,9 +217,27 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		Update_Port_Population(bm, llogfp);
     }
      
+    if(!bm->EffortModelsActive) {
+        // Check MPAs active or not then jump out - need MPA check as used by some catch only models
+        if (bm->dayt != bm->predayt) {
+            for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
+                Check_For_Active_MPA(bm, fishery_id);
+            }
+        }
+        return;
+    }
+        
     for (ij = 0; ij < bm->nbox; ij++) {
 		if (bm->boxes[ij].type != BOUNDARY) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                /* Determine effort model type */
+                flagspeffortmodel = (int) (bm->FISHERYprms[nf][flageffortmodel_id]);
+
+                if (!flagspeffortmodel) {
+                    continue;
+                }
+                
+                // If have active effort model then continue
 				if (!bm->totOldEffort[nf]) {
 					bm->TempCPUE[ij][nf] = 0.0;
 				} else {
@@ -299,22 +322,15 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
          }
         */
         /* Before do  management (spatially explicit or otherwise) identify active MPAs - needs to be hear as might want to use dynamic MOAs even without having an explicit effort model on - so need the routine here so it id activated regardless and isn't missed if the effort model is off and the 'continue' triggered */
-        if (bm->dayt != bm->predayt)
+        if (bm->dayt != bm->predayt) {
             Check_For_Active_MPA(bm, fishery_id);
+        }
 
 		/* Determine effort model type */
 		flagspeffortmodel = (int) (bm->FISHERYprms[fishery_id][flageffortmodel_id]);
 
-        /* Check if fishery activated and if no set to zero */
-		if ((!flagspeffortmodel) && ((!mEff[fishery_id][bm->NextQofY]) && (!mEff[fishery_id][bm->QofY]))) {
-			for (ij = 0; ij < bm->nbox; ij++) {
-				bm->Effort[ij][fishery_id] = 0;
-			}
-			continue;
-		}
-
-		/* Only continue if fishery active this time step */
-		if (!bm->FISHERYprms[fishery_id][fisheriesactive_id]) {
+        /* Check if fishery activated and if no set to zero and only continue if fishery active this time step */
+		if (((!flagspeffortmodel) && ((!mEff[fishery_id][bm->NextQofY]) && (!mEff[fishery_id][bm->QofY]))) || (!bm->FISHERYprms[fishery_id][fisheriesactive_id])) {
 			for (ij = 0; ij < bm->nbox; ij++) {
 				bm->Effort[ij][fishery_id] = 0;
 			}
@@ -352,7 +368,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 				prop_pop_fish = 1.0;
             }
 
-            /* Before do spatially explicit management identify active MPAs - moved earlier so availabke even if not using dynamic effort
+            /* Before do spatially explicit management identify active MPAs - moved earlier so available even if not using dynamic effort
 			if (bm->dayt != bm->predayt)
 				Check_For_Active_MPA(bm, fishery_id);
              */
@@ -1882,9 +1898,10 @@ void Distance_to_Port(MSEBoxModel *bm) {
  * \brief Check for which MPAs are active on current day of the year
  */
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
-	int flagfcmpa, ij, k, sp;
-	double temp_scale, temp_scale2, catch_check;
+	int flagfcmpa, ij, k, sp, cohort, cIndex, ad, adbox;
+	double temp_scale, temp_scale2, catch_check, cGroupLevel, thresh_level;
 	int trigger_tripped, end_trigger_tripped;
+    double *tracerArray;
 
 	if (effort_scale[fishery_id][target_tac_id] != 1.0)
 		trigger_tripped = 1;
@@ -1965,8 +1982,51 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
 			quit("No such mpa case defined (%d) - value must be between %d and %d currently\n", flagfcmpa, no_mpa, cycle_stock_pet_mpa);
 			break;
 		}
-	}
 
+        /* Check for contaminant based closures */
+        if(bm->track_contaminants) {
+        
+            switch (bm->flag_contam_fisheries_mgmt) {
+                case no_closures: // Nothing to do
+                    break;
+                case set_closures: // Closed for a set period after the spill
+                    if((bm->dayt >= bm->contam_fishery_closure_day) && (bm->dayt <= (bm->contam_fishery_closure_day + bm->contam_fishery_closure_period))) {
+                        bm->MPA[ij][fishery_id] = 1.0 - bm->ContamClosed[ij];  // Assumes ContamClosed has 1 if closed due to contaminant and 0 if left open - so easier for people entering the parameters to udnerstand what is being done)
+                    }
+                    break;
+                case conc_based: // Based on concentration in species
+                    tracerArray = boxLayerInfo->localWCTracers;
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                            for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
+                                cGroupLevel = tracerArray[FunctGroupArray[sp].contaminantTracers[cohort][cIndex]];
+                                
+                                thresh_level = bm->contaminantStructure[cIndex]->fishery_thresh_level;
+                                if (cGroupLevel > thresh_level) {
+                                    if (!bm->contam_fishery_closure_option) {
+                                        bm->MPA[ij][fishery_id] = 0.0;  // Close only the immediate box
+                                    } else { // Close immediate box and adjactent boxes
+                                        bm->MPA[ij][fishery_id] = 0.0;
+                                        for (ad = 0; ad < bm->boxes[ij].nconn; ad++) {
+                                            adbox = bm->boxes[ij].ibox[ad];
+                                            bm->MPA[adbox][fishery_id] = 0.0;
+                                        }
+                                    }
+                                    
+                                    // Break loop as already closed now
+                                    sp = bm->K_num_tot_sp;
+                                }
+                            }
+                        }
+                    }
+                    break;
+                default:
+                    quit("This (%d) setting for flag_contam_fisheries_mgmt is not yet coded - please use %d (no closures), %d (set closures) or %d (based on concentration in stocks)\n", bm->flag_contam_fisheries_mgmt, no_closures, set_closures, conc_based);
+                    break;
+            }
+        }
+    }
+    
 	return;
 }
 
