@@ -1748,6 +1748,7 @@ typedef enum {
 	flagFonly_id,
 	FrefA_id,
     FrefH_id,
+    FrefLim_id,
     maxmFC_id,
     tac_resetcount_id,
 	tac_resetperiod_id,
@@ -5703,7 +5704,7 @@ void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double *
 void dz_from_volume(MSEBoxModel *bm);
 void nz_from_nomdz(MSEBoxModel *bm);
 void layer_coords(MSEBoxModel *bm, FILE *llogfp);
-void sed_layer_coords(SedModel *sm);
+void sed_layer_coords(SedModel *sm, FILE *llogfp);
 
 void ice_layer_coords(Box *bp, IceModel *ice);
 

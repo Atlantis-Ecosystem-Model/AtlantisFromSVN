@@ -794,6 +794,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
             
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
             FunctGroupArray[sp].speciesParams[FrefH_id] = FrefHi[sp];
+            FunctGroupArray[sp].speciesParams[FrefLim_id] = FrefLimi[sp];
             
             FunctGroupArray[sp].speciesParams[F_restart_id] = FreStarti[sp];
             
@@ -902,6 +903,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	free1d(whichrefi);
     free1d(FrefAi);
     free1d(FrefHi);
+    free1d(FrefLimi);
 	free1d(LeverUsei);
     
     free1d(estErrori);

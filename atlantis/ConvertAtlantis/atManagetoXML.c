@@ -774,6 +774,8 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref_High", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
     
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "FrefLim", "Fishing rate (F) that is the F once the stocks statis is below Blim", "", XML_TYPE_FLOAT);
+    
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Frestart_scalar", "Scalar on original mFC that becomes the new F after fishery reopened", "", XML_TYPE_FLOAT);
     
 	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, tier_id,
@@ -1133,10 +1135,6 @@ void ContaminantFisheryXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_fishery_closure_period", "Length of fishery closure due to spill", "", XML_TYPE_INTEGER, "1");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_fishery_closure_option", "Option that defines how the fishery is closed due to a spill", "", XML_TYPE_INTEGER, "1");
 
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "contam_sig_uptake_const", "Constant in contaminant sigmoid uptake function", "", XML_TYPE_FLOAT, "1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_detritus_contam", "Flag indicating whether there is uptake from detritus or not", "", XML_TYPE_INTEGER, "1");
-
-    
     for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
         sprintf(varStr, "%s_fishery_thresh_level", bm->contaminantStructure[cIndex]->contaminant_name);
         sprintf(longStr, "Concentration of ontaminant %s where fishery closed", bm->contaminantStructure[cIndex]->contaminant_name);

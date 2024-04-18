@@ -146,19 +146,19 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 
     /** Column definitions **/
     fprintf(fid,"Time ");
-
     fprintf(fid,"SpeciesName ");
-
     fprintf(fid,"FisheryName ");
-
-    fprintf(fid, "FCurr ");
-
-    fprintf(fid, "FTARG ");
-
+    fprintf(fid,"Tier ");
+    fprintf(fid,"FrefLim ");
+    fprintf(fid,"FrefA ");
+    fprintf(fid,"FrefH ");
+    fprintf(fid,"Blim ");
+    fprintf(fid,"BrefB ");
+    fprintf(fid,"BrefA ");
+    fprintf(fid,"FCurr ");
+    fprintf(fid,"FTARG ");
     fprintf(fid,"CurrentBiomass ");
-
     fprintf(fid,"BrokenStickScaler ");
-
 	fprintf(fid,"\n");
     /* Return file pointer */
     return(fid);
@@ -166,12 +166,12 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 /**
  * \brief Write out info to the broken stick output file.
  */
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double scaler)
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, int tier, double FrefLim, double FrefA, double FrefH, double Blim, double BrefA, double BrefB, double FCurr, double FTARG, double Bcurr, double scaler)
 {
 	if(annBrokenfp == NULL){
 		annBrokenfp = initAnnBrokenStickFile(bm);
 	}
-	fprintf(annBrokenfp, "%e %s %s %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, scaler);
+	fprintf(annBrokenfp, "%e %s %s %d %e %e %e %e %e %e %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, tier, FrefLim, FrefA, FrefH, Blim, BrefA, BrefB, FCurr, FTARG, Bcurr, scaler);
 }
 
 

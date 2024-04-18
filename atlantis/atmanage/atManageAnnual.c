@@ -233,7 +233,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
  *	knowledge in management
  */
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, nf, flag_sp, co_sp, co_sp2, co_TYPE, dont_scale2, do_assess, flagrecfish, in_quota, bim;
+	int sp, nf, flag_sp, co_sp, co_sp2, co_TYPE, dont_scale2, do_assessing = 0, flagrecfish, in_quota, bim;
 	double totTAC, FC2_ratio, spA_TAC, spC_TAC = 0, expect_spC = 0, avg_DAS, num_DAS;
 	double spTotCumCatch, co_sp2_TotCumCatch;
 	int year = (int)ceil(bm->dayt / 365);
@@ -247,8 +247,16 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	Check_R_management(bm, llogfp);
 #endif
     
+    /* If doing pseudo assessments go do them now */
+    do_assessing = 1;
+    if (bm->pseudo_assess || bm->useRBCTiers || bm->do_TACassessing) {
+        do_assessing = 1;
+    } else if (!bm->do_TACassessing) {  // used to be "else if (!bm->do_assessing)" but can have the case where want science collection but not TAC setting
+        do_assessing = 0;
+    }
+    
     // Do not bother executing these in the first year
-    if (bm->thisyear > 0) {
+    if ((bm->thisyear > 0) || (!do_assessing)){
         Check_F_Harvest_Control_Rule(bm, llogfp);
         Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
     } else {
@@ -260,16 +268,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
         }
     }
 
-	/* If doing pseudo assessments go do them now */
-	do_assess = 1;
-	if (bm->pseudo_assess || bm->useRBCTiers || bm->do_TACassessing) {
-		do_assess = 1;
-	} else if (!bm->do_TACassessing) {  // used to be "else if (!bm->do_assessing)" but can have the case where want science collection but not TAC setting
-		do_assess = 0;
-	}
-
 	/* If not using assessment model then don't bother with this step */
-	if (!do_assess) {
+	if (!do_assessing) {
 		return;
 	}
 
@@ -301,6 +301,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
             AMS_Tiered_Assessment(bm, sp, llogfp);
         }
 	}
+    
+    // Allow for F based assessment rule her etoo, judt in case, especiallyfor Norway
+    if ((bm->thisyear > 0) && do_assessing){
+        Check_F_Harvest_Control_Rule(bm, llogfp);
+        Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
+    }
 
     fprintf(bm->logFile, "Time: %e year: %d Getting read to do DoMultiStockAssessment as useMultispAssess: %d\n", bm->dayt, year, bm->useMultispAssess);
 
@@ -1071,7 +1077,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 *******************************************************************************/
 void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     int nf, flagF, nc, k;
-    double FTARG, F_rescale, Fcurr, calcF, Fstep1, this_mFC, counter;
+    double FTARG, F_rescale, Fcurr, calcF, Fstep1, this_mFC, counter, M;
     //double calcM;
     
     int tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
@@ -1081,16 +1087,29 @@ void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     
     int maxstock = FunctGroupArray[sp].numStocks;
     
-    double Braw = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
-    double Bcurr = Assess_Add_Error(bm, er_case, Braw, est_bias, est_cv);
-    
     double BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estBo[sp];
     double BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
     double Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
     double FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
     double FrefH = FunctGroupArray[sp].speciesParams[FrefH_id];
+    double FrefLim = FunctGroupArray[sp].speciesParams[FrefLim_id];
+
+    double Braw, Bcurr;
+
+    if(!do_assess) {  // Where do_assess set at atlantismain.c level as requires Assess_Resources() call in atasseess lib
+        Braw = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
+        Bcurr = Assess_Add_Error(bm, er_case, Braw, est_bias, est_cv);
+    } else {
+        Bcurr = bm->NAssess[sp][est_med_stock_id];
+        Fcurr = bm->NAssess[sp][est_Fcurr_id];
+        M = bm->NAssess[sp][est_M_id];
+    }
+    
+    //FINISH THIS
     
     fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
+    fprintf(llogfp, "The HCR refernce poitns are as follows:\n");
+    fprintf(llogfp, "BrefA: %e, BrefB: %e, Blim: %e, FrefLim: %e, FrefA: %e, FrefH: %e\n", BrefA, BrefB, Blim, FrefLim, FrefA, FrefH);
     
     /* Find Fcurr *
      update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
@@ -1177,11 +1196,12 @@ void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
                 /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
                 FTARG = FrefA;
             } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
-                /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
-                FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+                /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate 
+                   Formulate updated to allow for FrefLme to be non-zero */
+                FTARG = ((FrefLim * (BrefB - Bcurr) + FrefA * (Bcurr - Blim)) / (BrefB - Blim));
             } else {
-                /* Less than Blim so set F = 0 */
-                FTARG = 0;
+                /* Less than Blim so set F = FrefLim (typicall aboit 0.05) */
+                FTARG = FrefLim;
             }
             break;
         case tier13: // Icelandic escapement approach
@@ -1248,7 +1268,7 @@ void Per_Sp_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
         flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
         if (flagF) {
             bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
-            WriteAnnBrokenStickFile(bm, sp, nf, Fcurr, FTARG, Bcurr, F_rescale);
+            WriteAnnBrokenStickFile(bm, sp, nf, tier, FrefLim, FrefA, FrefH, Blim, BrefA, BrefB, Fcurr, FTARG, Bcurr, F_rescale);
 
             if (bm->checkstart) {
                 fprintf(llogfp, "Time: %e %s mFC_scale: %e, F_rescale: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], F_rescale);
@@ -1286,8 +1306,11 @@ void Guild_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
     double Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
     double FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
     double FrefH = FunctGroupArray[sp].speciesParams[FrefH_id];
-
+    double FrefLim = FunctGroupArray[sp].speciesParams[FrefLim_id];
+    
     fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
+    fprintf(llogfp, "The HCR refernce poitns are as follows:\n");
+    fprintf(llogfp, "BrefA: %e, BrefB: %e, Blim: %e, FrefLim: %e, FrefA: %e, FrefH: %e\n", BrefA, BrefB, Blim, FrefLim, FrefA, FrefH);
 
     for (groupIndex = 0; groupIndex < FunctGroupArray[sp].speciesParams[max_co_sp_id]; groupIndex++ ) {
         othersp = FunctGroupArray[sp].co_sp[groupIndex];
@@ -1364,13 +1387,13 @@ void Guild_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
             /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
             FTARG = FrefA;
         } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
-            /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
-            FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+            /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate
+               Formulate updated to allow for FrefLme to be non-zero */
+            FTARG = ((FrefLim * (BrefB - Bcurr) + FrefA * (Bcurr - Blim)) / (BrefB - Blim));
         } else {
-            /* Less than Blim so set F = 0 */
-            FTARG = 0;
+            /* Less than Blim so set F = FrefLim (typicall aboit 0.05) */
+            FTARG = FrefLim;
         }
-
     }
 
     /* Rescale all F accordingly - base it on primary species - TODO: FIX should this be done per species? */
@@ -1414,7 +1437,7 @@ void Guild_Frescale (MSEBoxModel *bm, FILE *llogfp, int sp) {
             flagF = (int) (bm->SP_FISHERYprms[othersp][nf][flagF_id]);
             if (flagF) {
                 bm->SP_FISHERYprms[othersp][nf][mFC_scale_id] = F_rescale;
-                WriteAnnBrokenStickFile(bm, othersp, nf, Fcurr, FTARG, Bcurr, F_rescale);
+                WriteAnnBrokenStickFile(bm, othersp, nf, tier, FrefLim, FrefA, FrefH, Blim, BrefA, BrefB, Fcurr, FTARG, Bcurr, F_rescale);
 
                 if (bm->checkstart) {
                     fprintf(llogfp, "Time: %e %s mFC_scale: %e, F_rescale: %e)\n", bm->dayt, FunctGroupArray[othersp].groupCode,
