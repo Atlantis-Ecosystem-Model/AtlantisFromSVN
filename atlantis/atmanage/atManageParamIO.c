@@ -1135,7 +1135,7 @@ void readContaminantFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
     if (groupingNode == NULL)
         quit("readContaminantFisheryXML: %s attribute group not found in input file %s.\n", errorString, fileName);
     
-    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, groupingNode, integer_check, "ContamClosed", (double **) &values, bm->nbox) == FALSE){
+    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, groupingNode, integer_check, "ContamClosed", &values, bm->nbox) == FALSE){
         quit("Error: Unable to find parameter '%s/ContamClosed' in input file %s\n",  errorString, fileName);
     }
     for (i = 0; i < bm->nbox; i++) {

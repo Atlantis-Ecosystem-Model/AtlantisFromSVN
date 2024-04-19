@@ -433,7 +433,7 @@ int Degrade_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_
 static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double *fluxArray, HABITAT_TYPES habitat, int add){
 
 	int cIndex, groupIndex, cohort;
-	double flux, uptakeSum, cLevel, amt_after_decay;
+	double flux, uptakeSum = 0, cLevel = 0, amt_after_decay;
     double *tracerArray = getTracerArray(boxLayerInfo, habitat);
 
 	for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
@@ -515,7 +515,7 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
 int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType){
 
 	double *groupFluxArray = NULL;
-	double flux;
+	double flux = 0;
 	int cIndex, groupIndex, cohort;
     //int pid;
 
@@ -629,7 +629,7 @@ int Gain_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYP
 	int cIndex;
 	//double *tracerArray = getTracerArray(boxLayerInfo, globalHabitat);
     double *tracerArray;
-	double cGroupLevel, transfer, totalBiomass, propLost;
+	double cGroupLevel, transfer, totalBiomass, propLost = 1.0;
 	int isGlobal = (FunctGroupArray[species].diagTol == 2 && it_count == 1);
 
     if(!amountLost)
@@ -704,7 +704,7 @@ int Gain_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYP
 int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz, int cIndex) {
 
 	int sp, pid, cohort = 0;
-	double cLevel, uptake_rate, cUptake = 0, cGroupLevel, Cnew, propLevel, avoidLevel, chronicLevel, testLevel, propContam, time_step;
+	double cLevel = 0, uptake_rate = 0, cUptake = 0, cGroupLevel = 0, Cnew = 0, propLevel = 0, avoidLevel = 0, chronicLevel = 0, testLevel = 0, propContam = 0, time_step = 0;
 	double *tracerArray;
 	CONTAMINANT_UPTAKE_OPTION uptake_option;
 
@@ -787,7 +787,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                     }
 
                     
-                    fprintf(bm->logFile,"Time: %e box%d-%d %s-%d vs %s has uptake_option: %d cUptake: %e uptake_rate: %e cLevel: %e", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, uptake_option, cUptake, uptake_rate, cLevel);
+                    fprintf(bm->logFile,"Time: %e box%d-%d %s-%d vs %s has uptake_option: %d cUptake: %e uptake_rate: %e cLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, uptake_option, cUptake, uptake_rate, cLevel);
                     
                     bm->contaminantStructure[cIndex]->sp_uptake[sp][cohort][habitat] = cUptake;
 
@@ -796,8 +796,9 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                         bm->contaminantStructure[cIndex]->expose_time[sp][cohort][bm->current_box][bm->current_layer] = bm->dayt;
                     }
                         
-                        if(!cUptake)
-                            continue;
+                    if(!cUptake) {
+                        continue;
+                    }
 
                     // Proportion of individals contaminated
                     chronicLevel = bm->contaminantStructure[cIndex]->sp_maxChronicConc[sp];  // chronic level
@@ -896,7 +897,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 
 	int cIndex, pid;
 	double *tracerArray;
-	double cGroupLevel, transfer, totalBiomass, amt_exchanged, toGuild_totalBiomass = 0.0, prop_exchanged, propContam, min_num, this_num;
+    double cGroupLevel = 0, transfer, totalBiomass, amt_exchanged, toGuild_totalBiomass = 0.0, prop_exchanged, propContam, min_num, this_num;
 	int isGlobal = (FunctGroupArray[toGuild].diagTol == 2 && it_count == 1);
 
 	/* If the amount transfered is zero don't do anything
@@ -955,9 +956,6 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                 quit("Time: %e %s-%d returning nan biomass in box%d-%d for Group_Transfer_Contaminant\n", bm->dayt, FunctGroupArray[toGuild].groupCode, toCohort, bm->current_box, bm->current_layer);
             }
         }
-
-       
-
     }
     
 
@@ -1405,8 +1403,8 @@ void Get_ContamReproductionEffects(MSEBoxModel *bm, double cGroupLevel, int spec
  *
  */
 void Get_ContamMoveEffects(MSEBoxModel *bm, int species, int cohort, int box, int layer) {
-    double step1, step2, chronicLevel, cGroupLevel;
-    int contamIndex, pid;
+    double step1, step2, chronicLevel = 0, cGroupLevel = 0;
+    int contamIndex, pid = 0;
 
     FunctGroupArray[species].C_move_corr[cohort] = 1.0;
 
@@ -1445,10 +1443,11 @@ void Get_ContamMoveEffects(MSEBoxModel *bm, int species, int cohort, int box, in
 double Get_Contam_Amplification(MSEBoxModel *bm, int species, int cohort, int cIndex, double *tracerArray) {
     double cum_contam_scalar = 1.0;
     int contamIndex;
-    double contam_interaction_coefft, contam_scalar;
+    double contam_interaction_coefft = 0, contam_scalar = 1.0;
 
-    if (!bm->flag_contamInteractModel)
+    if (!bm->flag_contamInteractModel) {
         return cum_contam_scalar;  // As no interaction scalar is set to 1.0
+    }
 
     // Loop over other contaminants to check for interactions
     for (contamIndex = 0; contamIndex < bm->num_contaminants; contamIndex++) {
@@ -1482,8 +1481,9 @@ double Get_Contam_Amplification(MSEBoxModel *bm, int species, int cohort, int cI
         **/
     }
 
-    if (bm->flag_contamOnlyAmplify && (cum_contam_scalar < 1.0))
+    if (bm->flag_contamOnlyAmplify && (cum_contam_scalar < 1.0)) {
         cum_contam_scalar = 1.0;
+    }
 
     return cum_contam_scalar;
 }
@@ -1503,7 +1503,7 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
 	double *tracerArray = NULL;
 	double *elementTracerArray = NULL;
     //double step1, step2;
-    double cGroupLevel = 0, cEnvLevel, conc_amplif, cPop;
+    double cGroupLevel = 0, cEnvLevel, conc_amplif = 1.0, cPop;
     //double chronicLevel;
 
     // Reinit the scalars
@@ -1569,9 +1569,11 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     }
                     **/
 
-                    if (cGroupLevel <= 0)  // Nothing to worry about
+                    if (cGroupLevel <= 0) {
+                        // Nothing to worry about
                         cGroupLevel = 0;
                         continue;
+                    }
 
                     // Growth effects
                     Get_ContamGrowthEffects(bm, cGroupLevel, species, cohort, cIndex);

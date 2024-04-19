@@ -995,8 +995,10 @@ void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlu
 		/* If this is a diagnostic tracer then set to 0 - this means the values written to the output files is
 		 * actually the flux in this timestep
 		 */
+        localWCTracers[i] = 0.0;
 		if (Fluxflag[i] == 1 || strlen(Varname[i]) == 0){
-			localWCTracers[i] = 0.0;
+			// Do nothing here now
+            //localWCTracers[i] = 0.0; Moved outside the if so it's initialised
 		} else {
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
@@ -1142,9 +1144,11 @@ static void Copy_FishStat_Tracers(MSEBoxModel *bm, double *localTracers, double 
  */
 static void Check_Tracer_Values(MSEBoxModel *bm, double *localTracer, FILE *llogfp) {
 	int i;
-	for (i = 0; i < bm->ntracer; i++)
-		if (!(_finite(localTracer[i])))
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f \n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i]);
+    for (i = 0; i < bm->ntracer; i++) {
+        if (!(_finite(localTracer[i]))) {
+            fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f \n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i]);
+        }
+    }
 }
 /**
  *	\brief Diagnostic integration. Use one-step method to integrate all diagnostic variables

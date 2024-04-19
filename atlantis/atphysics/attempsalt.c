@@ -751,9 +751,10 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Get other variable ids  - need to allow the user to specify as many tracers as they want in a single file.*/
 	propInput->prop_vid = ncvarid(propInput->fid, propInput->variableName);
-	if (propInput->prop_vid < 0)
-		quit("open_phyprop: no %s variable in %s\n", propInput->variableName, propInput->fname[propInput->curFile]);
-
+    if (propInput->prop_vid < 0) {
+        quit("open_phyprop: no %s variable in %s\n", propInput->variableName, propInput->fname[propInput->curFile]);
+    }
+    
 	/* Check variable types and dimensions */
 	ncvarinq(propInput->fid, propInput->prop_vid, NULL, &daty, &ndims, dims, &natts);
 	if (nctypelen(daty) != sizeof(doubleINPUT))

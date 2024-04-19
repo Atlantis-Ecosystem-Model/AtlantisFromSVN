@@ -4751,12 +4751,12 @@ typedef struct {
     int contam_fishery_closure_period;
     int contam_fishery_closure_option;
     int flag_contam_fisheries_mgmt;
-
-    double *ContamClosed;
     
     double contam_sig_uptake_const;
     double contam_tau;
-	ContaminantStructure **contaminantStructure;
+    
+    double *ContamClosed;
+    ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
     double k_wetdry;
