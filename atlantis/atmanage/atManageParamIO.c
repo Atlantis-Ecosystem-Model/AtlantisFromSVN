@@ -1130,6 +1130,7 @@ void readContaminantFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
     double *values = 0;
     char errorString[STRLEN];
     sprintf(errorString, "%s/Fishery_Contaminant_Parameters", (char *)rootnode->name);
+ 
     
     groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Contaminant_Parameters");
     if (groupingNode == NULL)
@@ -1138,11 +1139,12 @@ void readContaminantFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
     if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, groupingNode, integer_check, "ContamClosed", &values, bm->nbox) == FALSE){
         quit("Error: Unable to find parameter '%s/ContamClosed' in input file %s\n",  errorString, fileName);
     }
+    
     for (i = 0; i < bm->nbox; i++) {
-        bm->ContamClosed[i] = (int)(values[i]);
+        bm->ContamClosed[i] = values[i];
     }
     free(values);
-
+    
     bm->flag_contam_fisheries_mgmt = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contam_fisheries_mgmt");
     bm->contam_fishery_closure_day = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "contam_fishery_closure_day");
     bm->contam_fishery_closure_period = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "contam_fishery_closure_period");
@@ -1154,7 +1156,6 @@ void readContaminantFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
     }
                          
 }
-
 
 /**
  *	This routine reads all parameters of the management models
