@@ -3688,7 +3688,7 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
     bm->contam_sig_uptake_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "contam_sig_uptake_const");
     bm->flag_detritus_contam = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_detritus_contam");
     
-    fprintf(bm->logFile, "contam_sig_uptake_const starts: %e\n", bm->contam_sig_uptake_const);
+    //fprintf(bm->logFile, "contam_sig_uptake_const starts: %e\n", bm->contam_sig_uptake_const);
     
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
         double *values = 0;
