@@ -86,7 +86,6 @@ void Free_Contaminants(MSEBoxModel *bm) {
 
     printf("About to free bm->contaminantStructure\n");
 	free(bm->contaminantStructure);
-    free1d(bm->ContamClosed);
 
     return;
 }

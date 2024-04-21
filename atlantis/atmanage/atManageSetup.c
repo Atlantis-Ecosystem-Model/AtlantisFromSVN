@@ -1153,6 +1153,8 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 		}
 	}
 	free2d(origEffort_vdistrib);
+    
+    free1d(bm->ContamClosed);
 
 }
 
@@ -1219,6 +1221,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 	origEffort_vdistrib = Util_Alloc_Init_2D_Double(bm->wcnz, bm->K_num_fisheries, 0.0);
     
+    bm->ContamClosed = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+
 }
 
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {

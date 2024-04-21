@@ -1131,7 +1131,6 @@ void readContaminantFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
     char errorString[STRLEN];
     sprintf(errorString, "%s/Fishery_Contaminant_Parameters", (char *)rootnode->name);
  
-    
     groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Contaminant_Parameters");
     if (groupingNode == NULL)
         quit("readContaminantFisheryXML: %s attribute group not found in input file %s.\n", errorString, fileName);
