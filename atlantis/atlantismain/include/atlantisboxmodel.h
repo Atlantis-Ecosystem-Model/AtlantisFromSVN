@@ -627,6 +627,13 @@ typedef enum {
 #define base_q10_id 0
 #define humped_griffith_q10_id 1
 #define Heinichen_q10_id 2
+#define CEATTLE_q10_id 3
+
+/* Temperature effects on efficiency */
+#define no_effect 0
+#define poorer_when_cool 1
+#define poorer_when_warm 2
+#define versus_baseline 3
 
 /* Functional response ids */
 #define eat_parslow_holling2 0

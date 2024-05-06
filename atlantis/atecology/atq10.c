@@ -184,9 +184,9 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
  */
 double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr) {
 	double ans = 1.0;
-	double step1, step2, step3, stepA, stepB, stepC;
+	double step1, step2, step3, step4, stepA, stepB, stepC;
 	double opt_temp;
-	double temp_const_A = 0.0;
+	double temp_const_A = 0.0, temp_const_B = 0.0;
     int q10flag = (int)(FunctGroupArray[sp].speciesParams[q10_method_id]);
 
 	if (bm->flagq10) {
@@ -235,6 +235,20 @@ double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_c
                   fprintf(bm->logFile, "Scaled Tau check: Day: %e, Species: %s, opt_temp: %e, stepA: %e, stepB: %e, stepC: %e, ans: %e", bm->dayt, FunctGroupArray[sp].groupCode, opt_temp, stepA, stepB, stepC, ans);
                 }
                 */
+
+                break;
+            case CEATTLE_q10_id:
+                // Equation from Wisconsin model used in CEATTLE
+                temp_const_A = (double) FunctGroupArray[sp].speciesParams[temp_coefftA_id];
+                opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
+                temp_const_B = (double) FunctGroupArray[sp].speciesParams[q10_correction_id];
+                
+                step1 = log(temp_const_A)*(temp_const_B - opt_temp + 2);
+                step2 = log(temp_const_A)*(temp_const_B - opt_temp);
+                step3 = (pow(step2, 2) * pow((1 + pow((1 + 40/step1), 0.5)), 2)) / 400;
+                step4 = (temp_const_B - current_temp)/(temp_const_B - opt_temp);
+                
+                ans = pow(step4, step3) * exp(step3 * (1 - step4));
 
                 break;
             default:
@@ -506,17 +520,17 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
                 
                 TscalarEff = 1.0 / (FunctGroupArray[sp].TcorrEff); // added Caren & Albi -- it will only be applied for temps warmer than the baseline so when TcorrEff is positive
 
-				if ((sp_q10eff == 1) && (bm->current_corr < 0.0)) {
+				if ((sp_q10eff == poorer_when_cool) && (bm->current_corr < 0.0)) {
 					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
-				} else if ((sp_q10eff == 2) && (bm->current_corr > 0.0)) {
+				} else if ((sp_q10eff == poorer_when_warm) && (bm->current_corr > 0.0)) {
 					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
-				} else if ((sp_q10eff == 3) && (bm->current_corr > 0.0)) { // added by Albi
+				} else if ((sp_q10eff == versus_baseline) && (bm->current_corr > 0.0)) { // added by Albi
                     FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * TscalarEff * FunctGroupArray[sp].Scorr * contamScalar;
                     FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * TscalarEff * FunctGroupArray[sp].Scorr * contamScalar;
                     FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * TscalarEff * FunctGroupArray[sp].Scorr * contamScalar;
