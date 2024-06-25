@@ -489,7 +489,7 @@ void Update_Migration_Index(MSEBoxModel *bm, FILE *llogfp){
         for (counter = MIGRATION[species].num_in_queue_done; counter < MIGRATION[species].num_in_queue; counter++) {
             last_mig_done = migdone;
             migdone = 0;
-            if (check_day > (MIGRATION[species].Return_Now[counter] +  MIGRATION[species].Return_Period[counter] + 2)) { // +2 so have time dor stagger to happen
+            if (check_day > (MIGRATION[species].Return_Now[counter] +  MIGRATION[species].Return_Period[counter] + 2)) { // +2 so have time for stagger to happen
                 migdone++;
                 
                     

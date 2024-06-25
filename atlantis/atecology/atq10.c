@@ -194,6 +194,7 @@ double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_c
 		switch (q10flag) {
             case base_q10_id: /* Basic q10 relationship */
                 ans = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], (*current_corr));
+                break;
             case humped_griffith_q10_id: /* Humped shape from Hary Griffith */
                 // Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
                 temp_const_A = (double) FunctGroupArray[sp].speciesParams[temp_coefftA_id];
