@@ -2492,6 +2492,7 @@ double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int *active_d
 
 	} else {
 		p_ageup = Get_Proportion_Aging(bm, species, cohort, do_debug, llogfp);
+		*this_p_ageup = p_ageup;
 		dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
 		shiftVERT[species][cohort][DEN_id] = VERTinfo[species][cohort][DEN_id] - dennow;
 
