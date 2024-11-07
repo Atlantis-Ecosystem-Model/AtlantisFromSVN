@@ -733,9 +733,16 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                     cUptake = 0;
 
                     switch (uptake_option) {
-                    case linear_contaminant_uptake_id: /* The linear contaminant formula */
-                        cUptake = uptake_rate * cLevel;
+                    case linear_contaminant_uptake_id: /* The linear contaminant formula accounting for internal content */
+                        //cUptake = uptake_rate * cLevel;
+                        cUptake = uptake_rate * (cLevel - cGroupLevel);
+                        if (cUptake < 0) {
+                            cUptake = 0;
+                        }
                         break;
+                    case flatlinear_contaminant_uptake_id:  /* The linear contaminant formula */
+                    	cUptake = uptake_rate * cLevel;
+                    	break;
                     case sigmoidal_uptake_id: /* The Richards sigmoidal uptake formula */
                         if (FunctGroupArray[sp].isOncePerDt == FALSE) {
                             time_step = dtsz;
@@ -1092,7 +1099,8 @@ int Calculate_Species_Contaminant_Decay(MSEBoxModel *bm, BoxLayerValues *boxLaye
 	double newValue, time_step;
     double *tracerArray;
     //double newValue;
-    double local_cGroupLevel, decay_constant;
+    double local_cGroupLevel;
+    //double decay_constant;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         
@@ -1888,20 +1896,22 @@ void Age_Contaminants_Store(MSEBoxModel *bm, int sp, int cohort, int nextcid, do
         cid = FunctGroupArray[sp].contaminantTracers[cohort][cIndex];
         cGroupLevel = bm->boxes[bm->current_box].tr[bm->current_layer][cid];
         FunctGroupArray[sp].agingContam[nextcid][cIndex][bm->current_box][bm->current_layer] = cGroupLevel * this_p_ageup;
-        bm->boxes[bm->current_box].tr[bm->current_layer][cid] -= (cGroupLevel * this_p_ageup);
-        // Remove it here so transferred to next class with aging
+        // bm->boxes[bm->current_box].tr[bm->current_layer][cid] -= (cGroupLevel * this_p_ageup);
+        // Store it here (but do not remove it yet) so transferred properly to next class with aging
         
     }
 }
 
 void Age_Contaminants_Update(MSEBoxModel *bm, int sp, int cohort, double denup, double dennow, double nextden, int ij, int k) {
-    int cIndex, cid;
+    int cIndex, cid, cid_prev;
     //double cGroupLevel;
     
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         cid = FunctGroupArray[sp].contaminantTracers[cohort][cIndex];
+        cid_prev = FunctGroupArray[sp].contaminantTracers[cohort-1][cIndex];
         bm->boxes[ij].tr[k][cid] += FunctGroupArray[sp].agingContam[cohort][cIndex][ij][k];
-        // Add stuff being transferred
+        bm->boxes[ij].tr[k][cid_prev] -= FunctGroupArray[sp].agingContam[cohort][cIndex][ij][k];
+        // Add and subtract stuff being transferred (need to add and subtrcat here as not moved elsewhere anymore for clarity sake)
         //TODO: Need to think about how to handle this if the new age group isn't present in this water column and layer...
     }
 }
