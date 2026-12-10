@@ -1,0 +1,746 @@
+WARNING: flagecon_on in VMPA_setas_run_fishing_F_Trunk.xml set to zero - assume economics model disabled
+WARNING: Only txt based age out will be output. Set this to 2 for netcdf output
+WARNING: flagannual_Mest set to 0, this means that estimates based on less than an annual cycle of the model will be included in the output file
+Read in 1501 tracers
+Read in 15 epibenthic variables
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BFS, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BFF, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BFD, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BG, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BMD, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BMS, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BD, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group MA, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group MB, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group SG, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BC, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group ZG, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group PL, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group DF, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group PS, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group ZM, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group ZS, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group PB, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BB, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group BO, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group DL, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group DR, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: WARNING: Based on your functional group definition file you have turned off horizontal movement for group DC, but you have set the number of entries different movement periods to greater than 0. 
+. No seasonal movement will occur for this group.
+WARNING: Sum of dz (2.000000e+03) in box 4 is greater than botz (4.255000e+03) for that box in bgm file. Difference = -2.255000e+03 - correct and retry
+WARNING: Sum of dz (2.000000e+03) in box 5 is greater than botz (3.405000e+03) for that box in bgm file. Difference = -1.405000e+03 - correct and retry
+WARNING: Sum of dz (2.000000e+03) in box 7 is greater than botz (4.531000e+03) for that box in bgm file. Difference = -2.531000e+03 - correct and retry
+WARNING: Sum of dz (2.000000e+03) in box 8 is greater than botz (4.650000e+03) for that box in bgm file. Difference = -2.650000e+03 - correct and retry
+WARNING: Sum of dz (2.000000e+03) in box 9 is greater than botz (4.551000e+03) for that box in bgm file. Difference = -2.551000e+03 - correct and retry
+WARNING: Sum of dz (1.300000e+03) in box 10 is greater than botz (3.702000e+03) for that box in bgm file. Difference = -2.402000e+03 - correct and retry
+WARNING: The numLayers value for box 10 is 6 but the number of layers calculated based on nominal_dz is 1 - check and retry.
+WARNING: Cephalopod_N1 scaled by 0.000000e+00
+WARNING: Cephalopod_N2 scaled by 0.000000e+00
+WARNING: Prawn_N1 scaled by 0.000000e+00
+WARNING: Prawn_N2 scaled by 0.000000e+00
+WARNING: Carniv_Zoo_N scaled by 0.000000e+00
+WARNING: Deposit_Feeder_N scaled by 0.000000e+00
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for MicroPB_N
+WARNING: Benthic_Carniv_N scaled by 0.000000e+00
+WARNING: Gelat_Zoo_N scaled by 0.000000e+00
+WARNING: Diatom_N scaled by 0.000000e+00
+WARNING: DinoFlag_N scaled by 0.000000e+00
+WARNING: PicoPhytopl_N scaled by 0.000000e+00
+WARNING: Zoo_N scaled by 0.000000e+00
+WARNING: MicroZoo_N scaled by 0.000000e+00
+WARNING: Pelag_Bact_N scaled by 0.000000e+00
+WARNING: Sed_Bact_N scaled by 0.000000e+00
+WARNING: Meiobenth_N scaled by 0.000000e+00
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Lab_Det_N
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Ref_Det_N
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Carrion_N
+WARNING: Pisciv_O_Fish_N scaled by 2.000000e+00
+WARNING: Demersal_D_Fish_N scaled by 1.000000e-01
+WARNING: Demersal_S_Fish_N scaled by 5.000000e-01
+WARNING: Pisciv_O_Fish1_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish2_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish3_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish4_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish5_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish6_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish7_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish8_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish9_Nums scaled by 2.000000e+00
+WARNING: Pisciv_O_Fish10_Nums scaled by 2.000000e+00
+WARNING: Demersal_D_Fish1_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish2_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish3_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish4_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish5_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish6_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish7_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish8_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish9_Nums scaled by 1.000000e-01
+WARNING: Demersal_D_Fish10_Nums scaled by 1.000000e-01
+WARNING: Demersal_S_Fish1_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish2_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish3_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish4_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish5_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish6_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish7_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish8_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish9_Nums scaled by 5.000000e-01
+WARNING: Demersal_S_Fish10_Nums scaled by 5.000000e-01
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for MicroPB_S
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Diatom_S
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_L_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_O_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Planktiv_S_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_D_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_V_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_S_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_B_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_T_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pisciv_O_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Mesopel_M_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthopel_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_D_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_E_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_S_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_M_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_P_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_B_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_DC_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_O_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Demersal_F_Fish10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_B10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_D10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_C10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_P10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Shark_R10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for SkateRay10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Seabird10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Penguin10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pinniped10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Reptile10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Baleen10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Small10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Whale_Tooth10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong3_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong4_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong5_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong6_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong7_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong8_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong9_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Dugong10_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Cephalopod1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Cephalopod2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Prawn1_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Prawn2_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Carniv_Zoo_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Deposit_Feeder_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for MicroPB_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Benthic_Carniv_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Gelat_Zoo_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Diatom_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for DinoFlag_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for PicoPhytopl_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Zoo_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for MicroZoo_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Pelag_Bact_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Sed_Bact_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Meiobenth_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Lab_Det_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Ref_Det_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Carrion_Arsenic
+WARNING: run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for Arsenic
+WARNING: Filter_Shallow_N scaled by 0.000000e+00
+WARNING: Filter_Other_N scaled by 0.000000e+00
+WARNING: Filter_Deep_N scaled by 0.000000e+00
+WARNING: Benthic_grazer_N scaled by 0.000000e+00
+WARNING: Macrobenth_Deep_N scaled by 0.000000e+00
+WARNING: Megazoobenthos_N scaled by 0.000000e+00
+WARNING: Macrobenth_Shallow_N scaled by 0.000000e+00
+WARNING: Macroalgae_N scaled by 0.000000e+00
+WARNING: Seagrass_N scaled by 0.000000e+00
+WARNING: hydro_init: Starting from beginning of hydro inputs
+This will probably be incorrect for a 'hot' start of the model
+
+WARNING: skipToKeyEnd: key Tracer_area_inputs not found
+WARNING: skipToKeyEnd: key Recruitment_time_series not found
+WARNING: skipToKeyEnd: key Recruitment_enviro_forcing not found
+WARNING: skipToKeyEnd: key KWSR_forcing not found
+WARNING: skipToKeyEnd: key LinearMort not found
+WARNING: skipToKeyEnd: key SizeChange not found
+WARNING: skipToKeyEnd: key GrowthRateChange not found
+WARNING: skipToKeyEnd: key FSPBChange not found
+WARNING: skipToKeyEnd: key pCO2_forcing not found
+WARNING: tempsalt_init: Starting from beginning of salt and temp inputs
+This will probably be incorrect for a 'hot' start of the model
+
+WARNING: skipToKeyEnd: key BottomStress not found
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_ZG (1) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_ZL (1) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_ZM (1) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_ZS (1) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_CEP (2) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_PWN (2) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute KMIGa_INVERT_BML (1) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute Time_Age_CEP (2) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute FSPB_PWN (2) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Creating XML - Length of attribute FSPB_CEP (2) in file VMPA_setas_biol_fishing_Trunk.prm is not the required length 10 in file VMPA_setas_biol_fishing_Trunk.prm
+WARNING: Parse_Into_Array: Filling 1 values to end of array Diet/VertebrateGrowthRate/CEP with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 1 values to end of array Diet/VertebrateGrowthRate/PWN with last value, 0.000000e+00.
+WARNING: K_num_stocks_per_sp value in your run.prm file is too large. Should be 1
+WARNING: skipToKeyEnd: key use_larvalfiles not found
+WARNING: skipToKeyEnd: key use_external_scaling not found
+WARNING: Creating XML - Length of attribute CatchTS_agedistribPWN (2) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 10 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute CatchTS_agedistribCEP (2) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 10 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute DiscardTS_agedistribPWN (2) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 10 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute DiscardTS_agedistribCEP (2) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 10 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute FFCDR_PWNchrt (2) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 10 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute FFCDR_CEPchrt (2) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 10 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FPL/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FPL/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FPO/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FPO/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FPS/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FPS/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVD/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVD/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVV/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVV/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVS/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVS/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVB/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVB/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVT/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVT/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVO/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FVO/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FMM/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FMM/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FMN/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FMN/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FBP/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FBP/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDD/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDD/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDE/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDE/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDS/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDS/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDM/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDM/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDP/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDP/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDB/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDB/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDC/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDC/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDO/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDO/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDF/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/FDF/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHB/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHB/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHD/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHD/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHC/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHC/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHP/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHP/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHR/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SHR/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SSK/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SSK/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SB/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SB/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SP/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/SP/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/PIN/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/PIN/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/REP/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/REP/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WHB/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WHB/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WHS/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WHS/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WHT/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WHT/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WDG/juv. Array length should be 1.
+WARNING: Parse_Into_Array: Additional values in parameter Fishing_Scenario_Flags/qStock/WDG/adult. Array length should be 1.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/CEP with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BFS with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BFF with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BFD with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BG with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BMD with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BML with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BMS with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/PWN with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/ZL with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BD with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/MA with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/MB with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/SG with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/BC with last value, 0.000000e+00.
+WARNING: Parse_Into_Array: Filling 32 values to end of array Size_Based_Discarding/IncidentalMortality/ZG with last value, 0.000000e+00.
+WARNING: Creating XML - Length of attribute basketTAC_FPL (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FPO (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FVS (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FVD (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FVV (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FVT (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FVO (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FVB (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FMM (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FMN (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FBP (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDD (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDS (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDB (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDC (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDO (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDE (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDF (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDM (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_FDP (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SHD (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SHB (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SHC (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SHP (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SHR (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SSK (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SB (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_SP (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_REP (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_WDG (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_PIN (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_WHB (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_WHS (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_WHT (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_ZL (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BFS (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BFD (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BFF (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BG (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BMS (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BMD (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BML (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_CEP (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_PWN (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_BD (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Creating XML - Length of attribute basketTAC_MA (1) in file VMPA_setas_harvest_F_Trunk.prm is not the required length 2 in file VMPA_setas_harvest_F_Trunk.prm
+WARNING: Parse_Into_Array: Additional values in parameter TAC_Parameters/Reference_Points/estError. Array length should be 62.
+WARNING: Parse_Into_Array: Additional values in parameter TAC_Parameters/Reference_Points/estCV. Array length should be 62.
+WARNING: Parse_Into_Array: Additional values in parameter TAC_Parameters/Reference_Points/estBias. Array length should be 62.
+WARNING: Parse_Into_Array: Additional values in parameter TAC_Parameters/Reference_Points/Fref. Array length should be 62.
+WARNING: Parse_Into_Array: Additional values in parameter TAC_Parameters/Reference_Points/Fref_High. Array length should be 62.
+WARNING: Parse_Into_Array: Additional values in parameter TAC_Parameters/Frestart_scalar/Frestart_scalar. Array length should be 62.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/FVS with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/FVT with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/FDS with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/SHD with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/SB with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/PIN with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/WHB with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/WHT with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/CEP with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/BFS with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/BFF with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/BG with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/BML with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/BMS with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/ZL with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/BD with last value, 4.500000e+01.
+WARNING: Parse_Into_Array: Filling 1 values to end of array TAC_Parameters/BasketTAC/MA with last value, 4.500000e+01.
+WARNING: Port 0 will not start to day 1.092000e+04 - OK if delayed start intended
+WARNING: Port 1 will not start to day 1.274000e+04 - OK if delayed start intended
+WARNING: Port 2 will not start to day 1.456000e+04 - OK if delayed start intended
+WARNING: Port 3 will not start to day 1.820000e+04 - OK if delayed start intended
+WARNING: Port 4 will not start to day 1.092000e+04 - OK if delayed start intended
+WARNING: Port 5 will not start to day 1.876400e+04 - OK if delayed start intended
+WARNING: Port 6 will not start to day 1.489000e+04 - OK if delayed start intended
+WARNING: Port 7 will not start to day 1.330000e+04 - OK if delayed start intended
+WARNING: Port 8 will not start to day 1.638000e+04 - OK if delayed start intended
+WARNING: Port 9 will not start to day 1.531000e+04 - OK if delayed start intended
+WARNING: Port 10 will not start to day 1.489000e+04 - OK if delayed start intended
+WARNING: Port 11 will not start to day 1.274000e+04 - OK if delayed start intended
+WARNING: Port 12 will not start to day 1.092000e+04 - OK if delayed start intended
+WARNING: Port 13 will not start to day 1.274000e+04 - OK if delayed start intended
+WARNING: Port 14 will not start to day 1.638000e+04 - OK if delayed start intended
+WARNING: Port 15 will not start to day 1.092000e+04 - OK if delayed start intended
+WARNING: Port 16 will not start to day 1.876400e+04 - OK if delayed start intended
+WARNING: No market residual time series provided, this means that the pure market fish price model will be used rather than exact historical prices through any historical period
+WARNING: Ecology_Init: SB has migrants outside model domain at model start so can't perform artifical reseeding preventative check.
+WARNING: Ecology_Init: This is probably not an issue, but if you are having troubles with SB check recruit_hdistrib.
+WARNING: Ecology_Init: WHB has migrants outside model domain at model start so can't perform artifical reseeding preventative check.
+WARNING: Ecology_Init: This is probably not an issue, but if you are having troubles with WHB check recruit_hdistrib.
+WARNING: SB had clash of one group returning as next group leaves so pushing out leaving so there and ready to go
+WARNING: SB had clash of one group returning as next group leaves so pushing out leaving so there and ready to go
+WARNING: SB had clash of one group returning as next group leaves so pushing out leaving so there and ready to go
+WARNING: WHB has RecruitType 1 cohort: 0 lid: 0 counter: 0 StartDay: 155 Leave_Now: -79 Return_Now: 174 so the settlers will arrive while the youngest cohort is outside the model domain - check the paramters
+WARNING: WHB has RecruitType 1 cohort: 0 lid: 1 counter: 2 StartDay: 520 Leave_Now: 285 Return_Now: 539 so the settlers will arrive while the youngest cohort is outside the model domain - check the paramters
+WARNING: WHB had clash of one group returning as next group leaves so pushing out leaving so there and ready to go
+WARNING: WHB had clash of one group returning as next group leaves so pushing out leaving so there and ready to go
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FPS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FVS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FVT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FDS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of SHD even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of SB even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of PIN even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of WHT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FPS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FVS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FVT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of FDS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of SHD even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of SB even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of PIN even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of WHB even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 0.000000e+00 Zeroing temperature sensitivity for movement of WHT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Zero sediment bacterial biomass in box 1 layer 0
+WARNING: Zero sediment bacterial biomass in box 2 layer 0
+WARNING: Zero sediment bacterial biomass in box 3 layer 0
+WARNING: Zero sediment bacterial biomass in box 4 layer 0
+WARNING: Zero sediment bacterial biomass in box 5 layer 0
+WARNING: dfInferAndSetCoordSystem: No coordinate information was provided
+WARNING: dfInferAndSetCoordSystem: No coordinate information was provided
+WARNING: gasExchange: Can't find variable CO2
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FPS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FVS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FVT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FDS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of SHD even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of SB even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of PIN even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of WHT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FPS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FVS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FVT even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of FDS even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of SHD even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of SB even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of PIN even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of WHB even though flagtempsensitive 1 as flagtempdepend_move = 0
+WARNING: Time: 5.000000e-01 Zeroing temperature sensitivity for movement of WHT even though flagtempsensitive 1 as flagtempdepend_move = 0
